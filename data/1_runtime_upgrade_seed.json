@@ -1,0 +1,1900 @@
+{
+  "version": 3,
+  "updatedAt": "2026-01-15T00:00:00Z",
+  "catalogs": {
+    "surfaces": {
+      "offchain": {
+        "id": "offchain",
+        "name": "Off-chain",
+        "order": 10
+      },
+      "cardano_onchain": {
+        "id": "cardano_onchain",
+        "name": "Cardano on-chain",
+        "order": 20
+      },
+      "midnight_onchain": {
+        "id": "midnight_onchain",
+        "name": "Midnight on-chain",
+        "order": 30
+      },
+      "ops": {
+        "id": "ops",
+        "name": "Network ops",
+        "order": 50
+      },
+      "other": {
+        "id": "other",
+        "name": "Other",
+        "order": 999
+      }
+    },
+    "actors": {
+      "orchestrator": {
+        "id": "orchestrator",
+        "name": "Orchestrator",
+        "allowedSurfaceIds": [
+          "offchain",
+          "ops"
+        ]
+      },
+      "council": {
+        "id": "council",
+        "name": "Council",
+        "allowedSurfaceIds": [
+          "midnight_onchain"
+        ]
+      },
+      "ta": {
+        "id": "ta",
+        "name": "Technical Authority",
+        "allowedSurfaceIds": [
+          "midnight_onchain"
+        ]
+      },
+      "authorized_caller": {
+        "id": "authorized_caller",
+        "name": "Authorized caller",
+        "allowedSurfaceIds": [
+          "midnight_onchain",
+          "cardano_onchain"
+        ]
+      },
+      "operators": {
+        "id": "operators",
+        "name": "Operators",
+        "allowedSurfaceIds": [
+          "ops"
+        ]
+      },
+      "engineering": {
+        "id": "engineering",
+        "name": "Engineering",
+        "allowedSurfaceIds": [
+          "offchain"
+        ]
+      },
+      "security": {
+        "id": "security",
+        "name": "Security / Audit",
+        "allowedSurfaceIds": [
+          "offchain"
+        ]
+      },
+      "anyone": {
+        "id": "anyone",
+        "name": "Anyone",
+        "allowedSurfaceIds": [
+          "midnight_onchain",
+          "cardano_onchain",
+          "offchain",
+          "ops",
+          "other"
+        ]
+      }
+    },
+    "evidenceTemplates": {
+      "ev_tx_hash": {
+        "id": "ev_tx_hash",
+        "title": "Transaction hash",
+        "fields": [
+          {
+            "key": "txHash",
+            "label": "Tx hash",
+            "type": "string",
+            "required": true
+          }
+        ]
+      },
+      "ev_link": {
+        "id": "ev_link",
+        "title": "Link / URL",
+        "fields": [
+          {
+            "key": "url",
+            "label": "URL",
+            "type": "url",
+            "required": true
+          }
+        ]
+      },
+      "ev_artifact_digest": {
+        "id": "ev_artifact_digest",
+        "title": "Artifact digest / checksum",
+        "fields": [
+          {
+            "key": "digest",
+            "label": "Digest",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "algo",
+            "label": "Algorithm",
+            "type": "string",
+            "required": false
+          }
+        ]
+      },
+      "ev_report": {
+        "id": "ev_report",
+        "title": "Report / attestation",
+        "fields": [
+          {
+            "key": "summary",
+            "label": "Summary",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "link",
+            "label": "Link",
+            "type": "url",
+            "required": false
+          }
+        ]
+      },
+      "ev_hex_payload": {
+        "id": "ev_hex_payload",
+        "title": "Hex payload",
+        "fields": [
+          {
+            "key": "hex",
+            "label": "Hex payload",
+            "type": "string",
+            "required": true
+          }
+        ]
+      },
+      "ev_call_hash": {
+        "id": "ev_call_hash",
+        "title": "Call hash",
+        "fields": [
+          {
+            "key": "callHash",
+            "label": "Call hash",
+            "type": "string",
+            "required": true
+          }
+        ]
+      },
+      "ev_proposal_ref": {
+        "id": "ev_proposal_ref",
+        "title": "Proposal reference",
+        "fields": [
+          {
+            "key": "proposalHash",
+            "label": "Proposal hash",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "proposalIndex",
+            "label": "Proposal index",
+            "type": "string",
+            "required": false
+          }
+        ]
+      },
+      "ev_runtime_version": {
+        "id": "ev_runtime_version",
+        "title": "Runtime version evidence",
+        "fields": [
+          {
+            "key": "version",
+            "label": "New runtime version",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "link",
+            "label": "Evidence link",
+            "type": "url",
+            "required": false
+          }
+        ]
+      },
+      "ev_events_receipt": {
+        "id": "ev_events_receipt",
+        "title": "On-chain receipt (block/events)",
+        "fields": [
+          {
+            "key": "txHash",
+            "label": "Tx hash",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "block",
+            "label": "Block number/hash",
+            "type": "string",
+            "required": false
+          },
+          {
+            "key": "events",
+            "label": "Key events",
+            "type": "string",
+            "required": false
+          }
+        ]
+      },
+      "ev_cardano_anchor_tx": {
+        "id": "ev_cardano_anchor_tx",
+        "title": "Cardano anchor update tx",
+        "fields": [
+          {
+            "key": "txId",
+            "label": "Cardano Tx ID",
+            "type": "string",
+            "required": true
+          },
+          {
+            "key": "link",
+            "label": "Explorer link",
+            "type": "url",
+            "required": false
+          }
+        ]
+      }
+    },
+    "criteriaTemplates": {
+      "crit_pkg_frozen": {
+        "id": "crit_pkg_frozen",
+        "title": "Upgrade package frozen",
+        "kind": "entry",
+        "defaultText": "Upgrade package is frozen (content-addressed, immutable) and ready for verification.",
+        "suggestedEvidenceTemplateIds": [
+          "ev_artifact_digest",
+          "ev_link"
+        ]
+      },
+      "crit_integrity_passed": {
+        "id": "crit_integrity_passed",
+        "title": "Integrity check passed",
+        "kind": "exit",
+        "defaultText": "Independent integrity checks completed and passed.",
+        "suggestedEvidenceTemplateIds": [
+          "ev_report",
+          "ev_link"
+        ]
+      },
+      "crit_motion_open": {
+        "id": "crit_motion_open",
+        "title": "Approval vote opened",
+        "kind": "exit",
+        "defaultText": "A governance motion is open for voting on-chain.",
+        "suggestedEvidenceTemplateIds": [
+          "ev_tx_hash",
+          "ev_link"
+        ]
+      },
+      "crit_threshold_met": {
+        "id": "crit_threshold_met",
+        "title": "Approval threshold met",
+        "kind": "exit",
+        "defaultText": "Required approvals collected (quorum/threshold satisfied).",
+        "suggestedEvidenceTemplateIds": [
+          "ev_report",
+          "ev_link"
+        ]
+      },
+      "crit_motion_closed": {
+        "id": "crit_motion_closed",
+        "title": "Motion closed & recorded",
+        "kind": "exit",
+        "defaultText": "Motion has been closed and the result recorded on-chain.",
+        "suggestedEvidenceTemplateIds": [
+          "ev_tx_hash",
+          "ev_link"
+        ]
+      },
+      "crit_upgrade_executed": {
+        "id": "crit_upgrade_executed",
+        "title": "Upgrade executed",
+        "kind": "exit",
+        "defaultText": "Approved change has been executed and relevant state updated.",
+        "suggestedEvidenceTemplateIds": [
+          "ev_tx_hash",
+          "ev_link"
+        ]
+      },
+      "crit_runtime_active": {
+        "id": "crit_runtime_active",
+        "title": "Runtime is active",
+        "kind": "exit",
+        "defaultText": "Runtime upgrade is active and verified by observation/testing.",
+        "suggestedEvidenceTemplateIds": [
+          "ev_report",
+          "ev_link"
+        ]
+      },
+      "crit_call_built": {
+        "id": "crit_call_built",
+        "title": "Upgrade call built",
+        "kind": "exit",
+        "defaultText": "Upgrade call bytes produced and hash computed.",
+        "suggestedEvidenceTemplateIds": [
+          "ev_hex_payload",
+          "ev_call_hash"
+        ]
+      },
+      "crit_anchor_updated": {
+        "id": "crit_anchor_updated",
+        "title": "Membership anchor updated on Cardano",
+        "kind": "exit",
+        "defaultText": "Cardano anchor UTxO updated by TA+C-controlled process (not permissionless).",
+        "suggestedEvidenceTemplateIds": [
+          "ev_cardano_anchor_tx",
+          "ev_link"
+        ]
+      }
+    },
+    "stepTemplates": {
+      "st_freeze_package": {
+        "id": "st_freeze_package",
+        "title": "Freeze runtime upgrade inputs (WASM artifact)",
+        "defaultSurfaceId": "offchain",
+        "defaultPrimaryActorId": "engineering",
+        "defaultEntryCriteriaTemplateIds": [],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_pkg_frozen"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_artifact_digest"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "prepare_artifact",
+          "authorizedGroup": "Engineering",
+          "notes": ""
+        }
+      },
+      "st_prepare_package": {
+        "id": "st_prepare_package",
+        "title": "Prepare the runtime upgrade package",
+        "defaultSurfaceId": "offchain",
+        "defaultPrimaryActorId": "engineering",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_pkg_frozen"
+        ],
+        "defaultExitCriteriaTemplateIds": [],
+        "defaultEvidenceTemplateIds": [
+          "ev_artifact_digest"
+        ]
+      },
+      "st_integrity_check": {
+        "id": "st_integrity_check",
+        "title": "Integrity check (decode call, verify hashes)",
+        "defaultSurfaceId": "offchain",
+        "defaultPrimaryActorId": "security",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_call_built"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_integrity_passed"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_report",
+          "ev_link"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "integrity_check",
+          "authorizedGroup": "Security",
+          "notes": ""
+        }
+      },
+      "st_council_propose": {
+        "id": "st_council_propose",
+        "title": "Council: open an approval vote",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "council",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_integrity_passed"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_motion_open"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_tx_hash"
+        ]
+      },
+      "st_council_vote": {
+        "id": "st_council_vote",
+        "title": "Council members vote until threshold reached (e.g., 2/3)",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "council",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_motion_open"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_threshold_met"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_report",
+          "ev_link"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "vote",
+          "authorizedGroup": "Council",
+          "notes": "Multiple Council members submit votes until threshold is reached."
+        }
+      },
+      "st_council_close": {
+        "id": "st_council_close",
+        "title": "Any Council member closes Council proposal (dispatches inner call)",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "council",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_threshold_met"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_motion_closed"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_events_receipt",
+          "ev_tx_hash"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "close_collective_motion",
+          "authorizedGroup": "Council",
+          "notes": "Any Council member closes once threshold is met."
+        }
+      },
+      "st_ta_propose": {
+        "id": "st_ta_propose",
+        "title": "Technical Authority: open an approval vote",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "ta",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_integrity_passed"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_motion_open"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_tx_hash"
+        ]
+      },
+      "st_ta_vote": {
+        "id": "st_ta_vote",
+        "title": "TA members vote until threshold reached (e.g., 2/3)",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "ta",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_motion_open"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_threshold_met"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_report",
+          "ev_link"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "vote",
+          "authorizedGroup": "Technical Authority",
+          "notes": "Multiple TA members vote until threshold is reached."
+        }
+      },
+      "st_ta_close": {
+        "id": "st_ta_close",
+        "title": "Any TA member closes TA proposal (dispatches inner call)",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "ta",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_threshold_met"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_motion_closed"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_events_receipt",
+          "ev_tx_hash"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "close_collective_motion",
+          "authorizedGroup": "Technical Authority",
+          "notes": "Any TA member closes once threshold is met."
+        }
+      },
+      "st_execute_upgrade": {
+        "id": "st_execute_upgrade",
+        "title": "Execute the approved change (authorized caller)",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "authorized_caller",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_motion_closed"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_upgrade_executed"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_tx_hash",
+          "ev_link"
+        ]
+      },
+      "st_verify_runtime": {
+        "id": "st_verify_runtime",
+        "title": "Verify the runtime upgrade is active",
+        "defaultSurfaceId": "ops",
+        "defaultPrimaryActorId": "operators",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_upgrade_executed"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_runtime_active"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_report",
+          "ev_link"
+        ]
+      },
+      "st_build_upgrade_call": {
+        "id": "st_build_upgrade_call",
+        "title": "Produce the upgrade call and its hash",
+        "defaultSurfaceId": "offchain",
+        "defaultPrimaryActorId": "engineering",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_pkg_frozen"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_call_built"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_hex_payload",
+          "ev_call_hash"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "build_call_hash",
+          "authorizedGroup": "Engineering",
+          "notes": ""
+        }
+      },
+      "st_build_council_propose_payload": {
+        "id": "st_build_council_propose_payload",
+        "title": "Build Council propose motion payload (hex) + expected decoded form",
+        "defaultSurfaceId": "offchain",
+        "defaultPrimaryActorId": "orchestrator",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_integrity_passed"
+        ],
+        "defaultExitCriteriaTemplateIds": [],
+        "defaultEvidenceTemplateIds": [
+          "ev_hex_payload",
+          "ev_report"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "prepare_payload",
+          "authorizedGroup": "Orchestrator",
+          "notes": ""
+        }
+      },
+      "st_submit_council_proposal": {
+        "id": "st_submit_council_proposal",
+        "title": "Submit Council proposal (Vault signing ceremony)",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "council",
+        "defaultEntryCriteriaTemplateIds": [],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_motion_open"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_proposal_ref",
+          "ev_events_receipt"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "submit_collective_proposal",
+          "authorizedGroup": "Council",
+          "notes": "Submitted by a Council member using the Council collective pallet."
+        }
+      },
+      "st_publish_council_vote_close_payloads": {
+        "id": "st_publish_council_vote_close_payloads",
+        "title": "Publish Council vote/close payloads",
+        "defaultSurfaceId": "offchain",
+        "defaultPrimaryActorId": "orchestrator",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_motion_open"
+        ],
+        "defaultExitCriteriaTemplateIds": [],
+        "defaultEvidenceTemplateIds": [
+          "ev_hex_payload"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "publish_payloads",
+          "authorizedGroup": "Orchestrator",
+          "notes": ""
+        }
+      },
+      "st_build_ta_propose_payload": {
+        "id": "st_build_ta_propose_payload",
+        "title": "Build TA propose motion payload referencing exact same call bytes",
+        "defaultSurfaceId": "offchain",
+        "defaultPrimaryActorId": "orchestrator",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_integrity_passed"
+        ],
+        "defaultExitCriteriaTemplateIds": [],
+        "defaultEvidenceTemplateIds": [
+          "ev_hex_payload",
+          "ev_report"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "prepare_payload",
+          "authorizedGroup": "Orchestrator",
+          "notes": ""
+        }
+      },
+      "st_submit_ta_proposal": {
+        "id": "st_submit_ta_proposal",
+        "title": "Submit TA proposal (Vault signing ceremony)",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "ta",
+        "defaultEntryCriteriaTemplateIds": [],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_motion_open"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_proposal_ref",
+          "ev_events_receipt"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "submit_collective_proposal",
+          "authorizedGroup": "Technical Authority",
+          "notes": "Submitted by a TA member using the TA collective pallet."
+        }
+      },
+      "st_publish_ta_vote_close_payloads": {
+        "id": "st_publish_ta_vote_close_payloads",
+        "title": "Publish TA vote/close payloads",
+        "defaultSurfaceId": "offchain",
+        "defaultPrimaryActorId": "orchestrator",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_motion_open"
+        ],
+        "defaultExitCriteriaTemplateIds": [],
+        "defaultEvidenceTemplateIds": [
+          "ev_hex_payload"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "publish_payloads",
+          "authorizedGroup": "Orchestrator",
+          "notes": ""
+        }
+      },
+      "st_federated_close_execute": {
+        "id": "st_federated_close_execute",
+        "title": "Execute federated motion once both approvals exist (permissionless close)",
+        "defaultSurfaceId": "midnight_onchain",
+        "defaultPrimaryActorId": "anyone",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_motion_closed"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_upgrade_executed"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_events_receipt",
+          "ev_tx_hash"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "close_federated_motion",
+          "authorizedGroup": "Anyone",
+          "notes": "Permissionless close; dispatch occurs only if both bodies have approved."
+        }
+      },
+      "st_post_verify_comms": {
+        "id": "st_post_verify_comms",
+        "title": "Post-verification + comms (confirm runtime version / indexer observed)",
+        "defaultSurfaceId": "ops",
+        "defaultPrimaryActorId": "operators",
+        "defaultEntryCriteriaTemplateIds": [
+          "crit_upgrade_executed"
+        ],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_runtime_active"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_runtime_version",
+          "ev_link"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "verify_and_communicate",
+          "authorizedGroup": "Operators",
+          "notes": ""
+        }
+      },
+      "st_update_membership_anchor": {
+        "id": "st_update_membership_anchor",
+        "title": "Update membership anchor on Cardano (TA+C-controlled)",
+        "defaultSurfaceId": "cardano_onchain",
+        "defaultPrimaryActorId": "authorized_caller",
+        "defaultEntryCriteriaTemplateIds": [],
+        "defaultExitCriteriaTemplateIds": [
+          "crit_anchor_updated"
+        ],
+        "defaultEvidenceTemplateIds": [
+          "ev_cardano_anchor_tx",
+          "ev_link"
+        ],
+        "defaultRequiredAction": {
+          "isUserAction": true,
+          "actionType": "update_membership_anchor",
+          "authorizedGroup": "TA+C",
+          "notes": "Cardano anchor update is controlled by TA+C process (not permissionless)."
+        }
+      }
+    },
+    "changeTemplates": {
+      "chg_t_runtime_upgrade": {
+        "id": "chg_t_runtime_upgrade",
+        "title": "Runtime upgrade",
+        "defaultOutcomeGate": {
+          "title": "Runtime upgrade verified active",
+          "successCriteriaTemplateIds": [
+            "crit_runtime_active"
+          ],
+          "evidenceTemplateIds": [
+            "ev_report",
+            "ev_link"
+          ]
+        },
+        "recommendedStepTemplateIds": [
+          "st_freeze_package",
+          "st_build_upgrade_call",
+          "st_integrity_check",
+          "st_build_council_propose_payload",
+          "st_submit_council_proposal",
+          "st_publish_council_vote_close_payloads",
+          "st_council_vote",
+          "st_council_close",
+          "st_build_ta_propose_payload",
+          "st_submit_ta_proposal",
+          "st_publish_ta_vote_close_payloads",
+          "st_ta_vote",
+          "st_ta_close",
+          "st_federated_close_execute",
+          "st_post_verify_comms"
+        ]
+      }
+    },
+    "authorizationGroups": [
+      "Engineering",
+      "Orchestrator",
+      "Security",
+      "Council",
+      "Technical Authority",
+      "Council or TA",
+      "TA+C",
+      "Anyone",
+      "Operators"
+    ]
+  },
+  "goldenPaths": {
+    "gp_runtime_upgrade": {
+      "id": "gp_runtime_upgrade",
+      "title": "Runtime Upgrade",
+      "description": "End-to-end happy path for a Midnight runtime upgrade: prepare package → approvals (Council + TA) → execute → verify.",
+      "tags": [
+        "runtime",
+        "upgrade"
+      ],
+      "changeIds": [
+        "chg_runtime_upgrade_midnight"
+      ],
+      "changes": {
+        "chg_runtime_upgrade_midnight": {
+          "id": "chg_runtime_upgrade_midnight",
+          "title": "Runtime upgrade on Midnight (federated auth flow)",
+          "changeTemplateId": "chg_t_runtime_upgrade",
+          "surfacesInScope": [
+            "offchain",
+            "midnight_onchain",
+            "ops"
+          ],
+          "steps": {
+            "s0_freeze_inputs": {
+              "id": "s0_freeze_inputs",
+              "stepTemplateId": "st_freeze_package",
+              "title": "Freeze runtime upgrade inputs (WASM artifact)",
+              "surfaceId": "offchain",
+              "primaryActorId": "engineering",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [],
+              "exitCriteria": [
+                {
+                  "id": "s0_freeze_inputs_c1",
+                  "templateId": "crit_pkg_frozen",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s0_freeze_inputs_er1",
+                  "templateId": "ev_artifact_digest"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s0_freeze_inputs_ev1",
+                  "templateId": "ev_artifact_digest",
+                  "values": {
+                    "digest": "",
+                    "algo": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "prepare_artifact",
+                "authorizedGroup": "Engineering",
+                "notes": ""
+              }
+            },
+            "s1_build_call_hash": {
+              "id": "s1_build_call_hash",
+              "stepTemplateId": "st_build_upgrade_call",
+              "title": "Produce the upgrade call and its hash",
+              "surfaceId": "offchain",
+              "primaryActorId": "engineering",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s1_build_call_hash_c1",
+                  "templateId": "crit_pkg_frozen",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [
+                {
+                  "id": "s1_build_call_hash_c1",
+                  "templateId": "crit_call_built",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s1_build_call_hash_er1",
+                  "templateId": "ev_hex_payload"
+                },
+                {
+                  "id": "s1_build_call_hash_er2",
+                  "templateId": "ev_call_hash"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s1_build_call_hash_ev1",
+                  "templateId": "ev_hex_payload",
+                  "values": {
+                    "hex": ""
+                  }
+                },
+                {
+                  "id": "s1_build_call_hash_ev2",
+                  "templateId": "ev_call_hash",
+                  "values": {
+                    "callHash": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "build_call_hash",
+                "authorizedGroup": "Engineering",
+                "notes": ""
+              }
+            },
+            "s2_integrity_check": {
+              "id": "s2_integrity_check",
+              "stepTemplateId": "st_integrity_check",
+              "title": "Integrity check (decode call, verify hashes)",
+              "surfaceId": "offchain",
+              "primaryActorId": "security",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s2_integrity_check_c1",
+                  "templateId": "crit_call_built",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [
+                {
+                  "id": "s2_integrity_check_c1",
+                  "templateId": "crit_integrity_passed",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s2_integrity_check_er1",
+                  "templateId": "ev_report"
+                },
+                {
+                  "id": "s2_integrity_check_er2",
+                  "templateId": "ev_link"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s2_integrity_check_ev1",
+                  "templateId": "ev_report",
+                  "values": {
+                    "summary": "",
+                    "link": ""
+                  }
+                },
+                {
+                  "id": "s2_integrity_check_ev2",
+                  "templateId": "ev_link",
+                  "values": {
+                    "url": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "integrity_check",
+                "authorizedGroup": "Security",
+                "notes": ""
+              }
+            },
+            "s3_build_council_propose_payload": {
+              "id": "s3_build_council_propose_payload",
+              "stepTemplateId": "st_build_council_propose_payload",
+              "title": "Build Council propose motion payload (hex) + expected decoded form",
+              "surfaceId": "offchain",
+              "primaryActorId": "orchestrator",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s3_build_council_propose_payload_c1",
+                  "templateId": "crit_integrity_passed",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [],
+              "evidenceRequirements": [
+                {
+                  "id": "s3_build_council_propose_payload_er1",
+                  "templateId": "ev_hex_payload"
+                },
+                {
+                  "id": "s3_build_council_propose_payload_er2",
+                  "templateId": "ev_report"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s3_build_council_propose_payload_ev1",
+                  "templateId": "ev_hex_payload",
+                  "values": {
+                    "hex": ""
+                  }
+                },
+                {
+                  "id": "s3_build_council_propose_payload_ev2",
+                  "templateId": "ev_report",
+                  "values": {
+                    "summary": "",
+                    "link": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "prepare_payload",
+                "authorizedGroup": "Orchestrator",
+                "notes": ""
+              }
+            },
+            "s4_submit_council_proposal": {
+              "id": "s4_submit_council_proposal",
+              "stepTemplateId": "st_submit_council_proposal",
+              "title": "Submit Council proposal (Vault signing ceremony)",
+              "surfaceId": "midnight_onchain",
+              "primaryActorId": "council",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [],
+              "exitCriteria": [
+                {
+                  "id": "s4_submit_council_proposal_c1",
+                  "templateId": "crit_motion_open",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s4_submit_council_proposal_er1",
+                  "templateId": "ev_proposal_ref"
+                },
+                {
+                  "id": "s4_submit_council_proposal_er2",
+                  "templateId": "ev_events_receipt"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s4_submit_council_proposal_ev1",
+                  "templateId": "ev_proposal_ref",
+                  "values": {
+                    "proposalHash": "",
+                    "proposalIndex": ""
+                  }
+                },
+                {
+                  "id": "s4_submit_council_proposal_ev2",
+                  "templateId": "ev_events_receipt",
+                  "values": {
+                    "txHash": "",
+                    "block": "",
+                    "events": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "submit_collective_proposal",
+                "authorizedGroup": "Council",
+                "notes": "Submitted by a Council member using the Council collective pallet."
+              }
+            },
+            "s5_publish_council_vote_close_payloads": {
+              "id": "s5_publish_council_vote_close_payloads",
+              "stepTemplateId": "st_publish_council_vote_close_payloads",
+              "title": "Publish Council vote/close payloads",
+              "surfaceId": "offchain",
+              "primaryActorId": "orchestrator",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s5_publish_council_vote_close_payloads_c1",
+                  "templateId": "crit_motion_open",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [],
+              "evidenceRequirements": [
+                {
+                  "id": "s5_publish_council_vote_close_payloads_er1",
+                  "templateId": "ev_hex_payload"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s5_publish_council_vote_close_payloads_ev1",
+                  "templateId": "ev_hex_payload",
+                  "values": {
+                    "hex": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "publish_payloads",
+                "authorizedGroup": "Orchestrator",
+                "notes": ""
+              }
+            },
+            "s6_council_vote": {
+              "id": "s6_council_vote",
+              "stepTemplateId": "st_council_vote",
+              "title": "Council members vote until threshold reached (e.g., 2/3)",
+              "surfaceId": "midnight_onchain",
+              "primaryActorId": "council",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s6_council_vote_c1",
+                  "templateId": "crit_motion_open",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [
+                {
+                  "id": "s6_council_vote_c1",
+                  "templateId": "crit_threshold_met",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s6_council_vote_er1",
+                  "templateId": "ev_report"
+                },
+                {
+                  "id": "s6_council_vote_er2",
+                  "templateId": "ev_link"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s6_council_vote_ev1",
+                  "templateId": "ev_report",
+                  "values": {
+                    "summary": "",
+                    "link": ""
+                  }
+                },
+                {
+                  "id": "s6_council_vote_ev2",
+                  "templateId": "ev_link",
+                  "values": {
+                    "url": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "vote",
+                "authorizedGroup": "Council",
+                "notes": "Multiple Council members submit votes until threshold is reached."
+              }
+            },
+            "s7_council_close": {
+              "id": "s7_council_close",
+              "stepTemplateId": "st_council_close",
+              "title": "Any Council member closes Council proposal (dispatches inner call)",
+              "surfaceId": "midnight_onchain",
+              "primaryActorId": "council",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s7_council_close_c1",
+                  "templateId": "crit_threshold_met",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [
+                {
+                  "id": "s7_council_close_c1",
+                  "templateId": "crit_motion_closed",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s7_council_close_er1",
+                  "templateId": "ev_events_receipt"
+                },
+                {
+                  "id": "s7_council_close_er2",
+                  "templateId": "ev_tx_hash"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s7_council_close_ev1",
+                  "templateId": "ev_events_receipt",
+                  "values": {
+                    "txHash": "",
+                    "block": "",
+                    "events": ""
+                  }
+                },
+                {
+                  "id": "s7_council_close_ev2",
+                  "templateId": "ev_tx_hash",
+                  "values": {
+                    "txHash": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "close_collective_motion",
+                "authorizedGroup": "Council",
+                "notes": "Any Council member closes once threshold is met."
+              }
+            },
+            "s8_build_ta_propose_payload": {
+              "id": "s8_build_ta_propose_payload",
+              "stepTemplateId": "st_build_ta_propose_payload",
+              "title": "Build TA propose motion payload referencing exact same call bytes",
+              "surfaceId": "offchain",
+              "primaryActorId": "orchestrator",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s8_build_ta_propose_payload_c1",
+                  "templateId": "crit_integrity_passed",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [],
+              "evidenceRequirements": [
+                {
+                  "id": "s8_build_ta_propose_payload_er1",
+                  "templateId": "ev_hex_payload"
+                },
+                {
+                  "id": "s8_build_ta_propose_payload_er2",
+                  "templateId": "ev_report"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s8_build_ta_propose_payload_ev1",
+                  "templateId": "ev_hex_payload",
+                  "values": {
+                    "hex": ""
+                  }
+                },
+                {
+                  "id": "s8_build_ta_propose_payload_ev2",
+                  "templateId": "ev_report",
+                  "values": {
+                    "summary": "",
+                    "link": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "prepare_payload",
+                "authorizedGroup": "Orchestrator",
+                "notes": ""
+              }
+            },
+            "s9_submit_ta_proposal": {
+              "id": "s9_submit_ta_proposal",
+              "stepTemplateId": "st_submit_ta_proposal",
+              "title": "Submit TA proposal (Vault signing ceremony)",
+              "surfaceId": "midnight_onchain",
+              "primaryActorId": "ta",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [],
+              "exitCriteria": [
+                {
+                  "id": "s9_submit_ta_proposal_c1",
+                  "templateId": "crit_motion_open",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s9_submit_ta_proposal_er1",
+                  "templateId": "ev_proposal_ref"
+                },
+                {
+                  "id": "s9_submit_ta_proposal_er2",
+                  "templateId": "ev_events_receipt"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s9_submit_ta_proposal_ev1",
+                  "templateId": "ev_proposal_ref",
+                  "values": {
+                    "proposalHash": "",
+                    "proposalIndex": ""
+                  }
+                },
+                {
+                  "id": "s9_submit_ta_proposal_ev2",
+                  "templateId": "ev_events_receipt",
+                  "values": {
+                    "txHash": "",
+                    "block": "",
+                    "events": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "submit_collective_proposal",
+                "authorizedGroup": "Technical Authority",
+                "notes": "Submitted by a TA member using the TA collective pallet."
+              }
+            },
+            "s10_publish_ta_vote_close_payloads": {
+              "id": "s10_publish_ta_vote_close_payloads",
+              "stepTemplateId": "st_publish_ta_vote_close_payloads",
+              "title": "Publish TA vote/close payloads",
+              "surfaceId": "offchain",
+              "primaryActorId": "orchestrator",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s10_publish_ta_vote_close_payloads_c1",
+                  "templateId": "crit_motion_open",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [],
+              "evidenceRequirements": [
+                {
+                  "id": "s10_publish_ta_vote_close_payloads_er1",
+                  "templateId": "ev_hex_payload"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s10_publish_ta_vote_close_payloads_ev1",
+                  "templateId": "ev_hex_payload",
+                  "values": {
+                    "hex": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "publish_payloads",
+                "authorizedGroup": "Orchestrator",
+                "notes": ""
+              }
+            },
+            "s11_ta_vote": {
+              "id": "s11_ta_vote",
+              "stepTemplateId": "st_ta_vote",
+              "title": "TA members vote until threshold reached (e.g., 2/3)",
+              "surfaceId": "midnight_onchain",
+              "primaryActorId": "ta",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s11_ta_vote_c1",
+                  "templateId": "crit_motion_open",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [
+                {
+                  "id": "s11_ta_vote_c1",
+                  "templateId": "crit_threshold_met",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s11_ta_vote_er1",
+                  "templateId": "ev_report"
+                },
+                {
+                  "id": "s11_ta_vote_er2",
+                  "templateId": "ev_link"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s11_ta_vote_ev1",
+                  "templateId": "ev_report",
+                  "values": {
+                    "summary": "",
+                    "link": ""
+                  }
+                },
+                {
+                  "id": "s11_ta_vote_ev2",
+                  "templateId": "ev_link",
+                  "values": {
+                    "url": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "vote",
+                "authorizedGroup": "Technical Authority",
+                "notes": "Multiple TA members vote until threshold is reached."
+              }
+            },
+            "s12_ta_close": {
+              "id": "s12_ta_close",
+              "stepTemplateId": "st_ta_close",
+              "title": "Any TA member closes TA proposal (dispatches inner call)",
+              "surfaceId": "midnight_onchain",
+              "primaryActorId": "ta",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s12_ta_close_c1",
+                  "templateId": "crit_threshold_met",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [
+                {
+                  "id": "s12_ta_close_c1",
+                  "templateId": "crit_motion_closed",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s12_ta_close_er1",
+                  "templateId": "ev_events_receipt"
+                },
+                {
+                  "id": "s12_ta_close_er2",
+                  "templateId": "ev_tx_hash"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s12_ta_close_ev1",
+                  "templateId": "ev_events_receipt",
+                  "values": {
+                    "txHash": "",
+                    "block": "",
+                    "events": ""
+                  }
+                },
+                {
+                  "id": "s12_ta_close_ev2",
+                  "templateId": "ev_tx_hash",
+                  "values": {
+                    "txHash": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "close_collective_motion",
+                "authorizedGroup": "Technical Authority",
+                "notes": "Any TA member closes once threshold is met."
+              }
+            },
+            "s13_federated_close_execute": {
+              "id": "s13_federated_close_execute",
+              "stepTemplateId": "st_federated_close_execute",
+              "title": "Execute federated motion once both approvals exist (permissionless close)",
+              "surfaceId": "midnight_onchain",
+              "primaryActorId": "anyone",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s13_federated_close_execute_c1",
+                  "templateId": "crit_motion_closed",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [
+                {
+                  "id": "s13_federated_close_execute_c1",
+                  "templateId": "crit_upgrade_executed",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s13_federated_close_execute_er1",
+                  "templateId": "ev_events_receipt"
+                },
+                {
+                  "id": "s13_federated_close_execute_er2",
+                  "templateId": "ev_tx_hash"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s13_federated_close_execute_ev1",
+                  "templateId": "ev_events_receipt",
+                  "values": {
+                    "txHash": "",
+                    "block": "",
+                    "events": ""
+                  }
+                },
+                {
+                  "id": "s13_federated_close_execute_ev2",
+                  "templateId": "ev_tx_hash",
+                  "values": {
+                    "txHash": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "close_federated_motion",
+                "authorizedGroup": "Anyone",
+                "notes": "Permissionless close; dispatch occurs only if both bodies have approved."
+              }
+            },
+            "s14_post_verify_comms": {
+              "id": "s14_post_verify_comms",
+              "stepTemplateId": "st_post_verify_comms",
+              "title": "Post-verification + comms (confirm runtime version / indexer observed)",
+              "surfaceId": "ops",
+              "primaryActorId": "operators",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [
+                {
+                  "id": "s14_post_verify_comms_c1",
+                  "templateId": "crit_upgrade_executed",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "exitCriteria": [
+                {
+                  "id": "s14_post_verify_comms_c1",
+                  "templateId": "crit_runtime_active",
+                  "text": "",
+                  "state": "unknown"
+                }
+              ],
+              "evidenceRequirements": [
+                {
+                  "id": "s14_post_verify_comms_er1",
+                  "templateId": "ev_runtime_version"
+                },
+                {
+                  "id": "s14_post_verify_comms_er2",
+                  "templateId": "ev_link"
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "s14_post_verify_comms_ev1",
+                  "templateId": "ev_runtime_version",
+                  "values": {
+                    "version": "",
+                    "link": ""
+                  }
+                },
+                {
+                  "id": "s14_post_verify_comms_ev2",
+                  "templateId": "ev_link",
+                  "values": {
+                    "url": ""
+                  }
+                }
+              ],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "actionType": "verify_and_communicate",
+                "authorizedGroup": "Operators",
+                "notes": ""
+              }
+            },
+            "s_B2B9A109": {
+              "id": "s_B2B9A109",
+              "title": "Test step",
+              "surfaceId": "cardano_onchain",
+              "primaryActorId": "engineering",
+              "description": "",
+              "notes": "",
+              "entryCriteria": [],
+              "exitCriteria": [],
+              "evidenceRequirements": [],
+              "evidence": [],
+              "status": "todo",
+              "requiredAction": {
+                "isUserAction": true,
+                "notes": ""
+              }
+            }
+          },
+          "stepOrder": [
+            "s0_freeze_inputs",
+            "s1_build_call_hash",
+            "s2_integrity_check",
+            "s3_build_council_propose_payload",
+            "s4_submit_council_proposal",
+            "s5_publish_council_vote_close_payloads",
+            "s6_council_vote",
+            "s7_council_close",
+            "s8_build_ta_propose_payload",
+            "s9_submit_ta_proposal",
+            "s10_publish_ta_vote_close_payloads",
+            "s11_ta_vote",
+            "s12_ta_close",
+            "s13_federated_close_execute",
+            "s14_post_verify_comms",
+            "s_B2B9A109"
+          ],
+          "dependencies": [
+            {
+              "id": "dep_s0_freeze_inputs_s1_build_call_hash",
+              "fromStepId": "s0_freeze_inputs",
+              "toStepId": "s1_build_call_hash",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s1_build_call_hash_s2_integrity_check",
+              "fromStepId": "s1_build_call_hash",
+              "toStepId": "s2_integrity_check",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s2_integrity_check_s3_build_council_propose_payload",
+              "fromStepId": "s2_integrity_check",
+              "toStepId": "s3_build_council_propose_payload",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s3_build_council_propose_payload_s4_submit_council_proposal",
+              "fromStepId": "s3_build_council_propose_payload",
+              "toStepId": "s4_submit_council_proposal",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s4_submit_council_proposal_s5_publish_council_vote_close_payloads",
+              "fromStepId": "s4_submit_council_proposal",
+              "toStepId": "s5_publish_council_vote_close_payloads",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s5_publish_council_vote_close_payloads_s6_council_vote",
+              "fromStepId": "s5_publish_council_vote_close_payloads",
+              "toStepId": "s6_council_vote",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s6_council_vote_s7_council_close",
+              "fromStepId": "s6_council_vote",
+              "toStepId": "s7_council_close",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s2_integrity_check_s8_build_ta_propose_payload",
+              "fromStepId": "s2_integrity_check",
+              "toStepId": "s8_build_ta_propose_payload",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s8_build_ta_propose_payload_s9_submit_ta_proposal",
+              "fromStepId": "s8_build_ta_propose_payload",
+              "toStepId": "s9_submit_ta_proposal",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s9_submit_ta_proposal_s10_publish_ta_vote_close_payloads",
+              "fromStepId": "s9_submit_ta_proposal",
+              "toStepId": "s10_publish_ta_vote_close_payloads",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s10_publish_ta_vote_close_payloads_s11_ta_vote",
+              "fromStepId": "s10_publish_ta_vote_close_payloads",
+              "toStepId": "s11_ta_vote",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s11_ta_vote_s12_ta_close",
+              "fromStepId": "s11_ta_vote",
+              "toStepId": "s12_ta_close",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s7_council_close_s13_federated_close_execute",
+              "fromStepId": "s7_council_close",
+              "toStepId": "s13_federated_close_execute",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s12_ta_close_s13_federated_close_execute",
+              "fromStepId": "s12_ta_close",
+              "toStepId": "s13_federated_close_execute",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s13_federated_close_execute_s14_post_verify_comms",
+              "fromStepId": "s13_federated_close_execute",
+              "toStepId": "s14_post_verify_comms",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s0_freeze_inputs_s_B2B9A109_1768443845796",
+              "fromStepId": "s0_freeze_inputs",
+              "toStepId": "s_B2B9A109",
+              "type": "dependsOn"
+            },
+            {
+              "id": "dep_s_B2B9A109_s8_build_ta_propose_payload_1768443854877",
+              "fromStepId": "s_B2B9A109",
+              "toStepId": "s8_build_ta_propose_payload",
+              "type": "dependsOn"
+            }
+          ],
+          "outcomeGate": {
+            "status": "unknown",
+            "statusReason": "",
+            "successCriteria": [
+              {
+                "id": "gate_c1",
+                "templateId": "crit_runtime_active",
+                "text": "",
+                "state": "unknown"
+              }
+            ],
+            "evidence": [
+              {
+                "id": "gate_ev1",
+                "templateId": "ev_runtime_version",
+                "values": {
+                  "version": "",
+                  "link": ""
+                }
+              },
+              {
+                "id": "gate_ev2",
+                "templateId": "ev_link",
+                "values": {
+                  "url": ""
+                }
+              }
+            ]
+          },
+          "layout": {
+            "positions": {
+              "s0_freeze_inputs": {
+                "x": 200,
+                "y": 40
+              },
+              "s1_build_call_hash": {
+                "x": 50,
+                "y": 222
+              },
+              "s2_integrity_check": {
+                "x": 50,
+                "y": 404
+              },
+              "s3_build_council_propose_payload": {
+                "x": 40,
+                "y": 586
+              },
+              "s4_submit_council_proposal": {
+                "x": 40,
+                "y": 768
+              },
+              "s5_publish_council_vote_close_payloads": {
+                "x": 40,
+                "y": 950
+              },
+              "s6_council_vote": {
+                "x": 40,
+                "y": 1132
+              },
+              "s7_council_close": {
+                "x": 40,
+                "y": 1314
+              },
+              "s8_build_ta_propose_payload": {
+                "x": 350,
+                "y": 586
+              },
+              "s9_submit_ta_proposal": {
+                "x": 350,
+                "y": 768
+              },
+              "s10_publish_ta_vote_close_payloads": {
+                "x": 350,
+                "y": 950
+              },
+              "s11_ta_vote": {
+                "x": 350,
+                "y": 1132
+              },
+              "s12_ta_close": {
+                "x": 350,
+                "y": 1314
+              },
+              "s13_federated_close_execute": {
+                "x": 200,
+                "y": 1496
+              },
+              "s14_post_verify_comms": {
+                "x": 200,
+                "y": 1678
+              },
+              "s_B2B9A109": {
+                "x": 360,
+                "y": 404
+              }
+            },
+            "viewport": {
+              "x": 0,
+              "y": 0,
+              "zoom": 1
+            }
+          },
+          "userActionStepIds": [
+            "s0_freeze_inputs",
+            "s1_build_call_hash",
+            "s2_integrity_check",
+            "s3_build_council_propose_payload",
+            "s4_submit_council_proposal",
+            "s5_publish_council_vote_close_payloads",
+            "s6_council_vote",
+            "s7_council_close",
+            "s8_build_ta_propose_payload",
+            "s9_submit_ta_proposal",
+            "s10_publish_ta_vote_close_payloads",
+            "s11_ta_vote",
+            "s12_ta_close",
+            "s13_federated_close_execute",
+            "s14_post_verify_comms"
+          ]
+        }
+      }
+    }
+  }
+}
