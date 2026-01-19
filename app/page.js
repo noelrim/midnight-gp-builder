@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { Graph, layoutWithLanes } from "@/components/Graph";
 import { Modal } from "@/components/Modal";
+import { Icon } from "@/components/Icon";
 import { useNodesState, useEdgesState } from "@xyflow/react";
 
 // --- Helper Components ---
@@ -174,6 +175,7 @@ export default function Page() {
   const [selectedSheetId, setSelectedSheetId] = useState("");
   const [selectedSheetName, setSelectedSheetName] = useState("");
   const [newSpreadsheetName, setNewSpreadsheetName] = useState("");
+  const [exportStep, setExportStep] = useState(1);
   const [exportLoading, setExportLoading] = useState(false);
   const [createLoading, setCreateLoading] = useState(false);
   const [pickerReady, setPickerReady] = useState(false);
@@ -193,7 +195,6 @@ export default function Page() {
   const [newStepSurface, setNewStepSurface] = useState("offchain");
   const [newStepActor, setNewStepActor] = useState("engineering");
   const [addStepMode, setAddStepMode] = useState("scratch"); // scratch | catalog
-  const [catalogInsertMode, setCatalogInsertMode] = useState("copy"); // copy | reference
   const [catalogStepId, setCatalogStepId] = useState("");
   const [catalogSurfaceFilter, setCatalogSurfaceFilter] = useState("all");
   const [catalogActorFilter, setCatalogActorFilter] = useState("all");
@@ -242,6 +243,22 @@ export default function Page() {
   
   const getSurfaceLabel = useCallback((id) => model?.catalogs?.surfaces?.[id]?.label || model?.catalogs?.surfaces?.[id]?.name || id, [model]);
   const getActorLabel = useCallback((id) => model?.catalogs?.actors?.[id]?.label || model?.catalogs?.actors?.[id]?.name || id, [model]);
+  const actorColorMap = useMemo(() => ({
+    governance_lead: { badge: "border-emerald-200 bg-emerald-50 text-emerald-700", text: "text-emerald-700" },
+    council_member: { badge: "border-blue-200 bg-blue-50 text-blue-700", text: "text-blue-700" },
+    ta_member: { badge: "border-indigo-200 bg-indigo-50 text-indigo-700", text: "text-indigo-700" },
+    governance_orchestrator: { badge: "border-amber-200 bg-amber-50 text-amber-700", text: "text-amber-700" },
+    operator: { badge: "border-slate-200 bg-slate-50 text-slate-700", text: "text-slate-700" },
+    qa: { badge: "border-violet-200 bg-violet-50 text-violet-700", text: "text-violet-700" },
+    fno: { badge: "border-rose-200 bg-rose-50 text-rose-700", text: "text-rose-700" },
+    engineering: { badge: "border-teal-200 bg-teal-50 text-teal-700", text: "text-teal-700" },
+    security: { badge: "border-red-200 bg-red-50 text-red-700", text: "text-red-700" },
+    authorized_caller: { badge: "border-cyan-200 bg-cyan-50 text-cyan-700", text: "text-cyan-700" },
+    anyone: { badge: "border-neutral-200 bg-neutral-50 text-neutral-700", text: "text-neutral-700" },
+    default: { badge: "border-slate-200 bg-slate-50 text-slate-700", text: "text-slate-700" }
+  }), []);
+  const getActorBadgeClass = useCallback((id) => (actorColorMap[id] || actorColorMap.default).badge, [actorColorMap]);
+  const getActorTextClass = useCallback((id) => (actorColorMap[id] || actorColorMap.default).text, [actorColorMap]);
   const getAllowedActorIds = useCallback((step) => {
     if (!step) return [];
     if (Array.isArray(step.allowedActorIds) && step.allowedActorIds.length) return step.allowedActorIds;
@@ -371,7 +388,9 @@ export default function Page() {
                 type: 'stepNode',
                 data: {
                     title: sc.title || "Untitled Scenario",
-                    actorLabel: "Scenario", 
+                    actorLabel: "Scenario",
+                    actorIconName: "scenario",
+                    actorBadgeClass: "border-purple-200 bg-purple-50 text-purple-700",
                     surfaceLabel: "Golden Path Node"
                 },
                 position: { x: 0, y: 0 }
@@ -392,7 +411,8 @@ export default function Page() {
                     title: s.title,
                     surfaceId: s.surfaceId,
                     surfaceLabel: getSurfaceLabel(s.surfaceId),
-                    actorLabel: getActorLabel(s.primaryActorId)
+                    actorLabel: getActorLabel(s.primaryActorId),
+                    actorBadgeClass: getActorBadgeClass(s.primaryActorId)
                 },
                 position: { x: 0, y: 0 }
             }));
@@ -482,7 +502,7 @@ export default function Page() {
     const layouted = layoutWithLanes(rawNodes, rawEdges, layoutOptions);
     setNodes(layouted);
     setEdges(rawEdges);
-  }, [model, activeView, activeObject, getSurfaceLabel, getActorLabel, setNodes, setEdges, handleToggleGroup, STEP_NODE_W, STEP_NODE_H, GROUP_PAD]);
+  }, [model, activeView, activeObject, getSurfaceLabel, getActorLabel, getActorBadgeClass, setNodes, setEdges, handleToggleGroup, STEP_NODE_W, STEP_NODE_H, GROUP_PAD]);
 
 
   const drillScenario = useMemo(() => {
@@ -505,7 +525,8 @@ export default function Page() {
                     title: s.title,
                     surfaceId: s.surfaceId,
                     surfaceLabel: getSurfaceLabel(s.surfaceId),
-                    actorLabel: getActorLabel(s.primaryActorId)
+                    actorLabel: getActorLabel(s.primaryActorId),
+                    actorBadgeClass: getActorBadgeClass(s.primaryActorId)
                 },
                 position: { x: 0, y: 0 }
             }));
@@ -525,7 +546,7 @@ export default function Page() {
               setSubEdges([]);
           }
       }
-  }, [activeView, drillDownScenarioId, model, drillScenario, getSurfaceLabel, getActorLabel, setSubNodes, setSubEdges]);
+  }, [activeView, drillDownScenarioId, model, drillScenario, getSurfaceLabel, getActorLabel, getActorBadgeClass, setSubNodes, setSubEdges]);
 
 
   // --- Flow Graph Logic (Rank Calculation) ---
@@ -775,7 +796,7 @@ export default function Page() {
           outputs: structuredClone(catalogStep.outputs || []),
           catalogStepId: catalogStep.catalogStepId || catalogStep.id,
           templateId: catalogStep.id,
-          isCatalogReference: catalogInsertMode === "reference"
+          isCatalogReference: false
         };
       } else {
         targetSc.steps[id] = {
@@ -801,6 +822,7 @@ export default function Page() {
   };
 
   const openExportModal = () => {
+    setExportStep(1);
     setExportOpen(true);
   };
 
@@ -839,6 +861,20 @@ export default function Page() {
   }, [exportOpen, selectedSheetId]);
 
   useEffect(() => {
+    if (!exportOpen) return;
+    if (selectedSheetId) setExportStep(2);
+  }, [exportOpen, selectedSheetId]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("export")) return;
+    if (!exportOpen) setExportOpen(true);
+    url.searchParams.delete("export");
+    window.history.replaceState({}, "", `${url.pathname}${url.search}`);
+  }, [exportOpen]);
+
+  useEffect(() => {
     if (!exportOpen || !googleAuth.authenticated) return;
     if (pickerReady) return;
     if (typeof window === "undefined") return;
@@ -854,7 +890,9 @@ export default function Page() {
   }, [exportOpen, googleAuth.authenticated, pickerReady]);
 
   const handleGoogleSignIn = () => {
-    const returnTo = window.location.pathname;
+    const url = new URL(window.location.href);
+    url.searchParams.set("export", "1");
+    const returnTo = `${url.pathname}${url.search}`;
     window.location.href = `/api/google/auth?returnTo=${encodeURIComponent(returnTo)}`;
   };
 
@@ -868,8 +906,26 @@ export default function Page() {
         body: JSON.stringify({ gpId: activeView.id, spreadsheetId: selectedSheetId })
       });
       if (!res.ok) {
-        const text = await res.text();
-        alert(`Export failed: ${text}`);
+        let message = "Export failed.";
+        try {
+          const data = await res.json();
+          if (data?.error) {
+            if (typeof data.error === "string") {
+              try {
+                const parsed = JSON.parse(data.error);
+                message = parsed?.error?.message || data.error;
+              } catch {
+                message = data.error;
+              }
+            } else {
+              message = data.error?.message || message;
+            }
+          }
+        } catch {
+          const text = await res.text();
+          if (text) message = text;
+        }
+        alert(message);
         return;
       }
       const data = await res.json();
@@ -1358,7 +1414,9 @@ export default function Page() {
        {/* Topbar */}
        <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/85 backdrop-blur px-5 py-3 flex justify-between items-center">
          <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">⚡</div>
+            <div className="grid h-10 w-10 place-items-center rounded-2xl border border-slate-200 bg-slate-50 shadow-sm text-slate-700">
+              <Icon name="graph" className="h-5 w-5" />
+            </div>
             <div>
               <div className="text-[13.5px] font-extrabold">Golden Path Builder</div>
               <div className="text-xs text-slate-500">Active View: {activeView.type === 'gp' ? 'Golden Path (Macro)' : activeView.type === 'scenario' ? 'Scenario (Micro)' : 'None'}</div>
@@ -1469,7 +1527,7 @@ export default function Page() {
                                             <div className="text-xs text-slate-500 mt-1">{Object.keys(sc.steps||{}).length} steps</div>
                                         </div>
                                         <button 
-                                            className="absolute top-2 right-2 text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-1"
+                                            className={`absolute top-2 right-2 text-slate-400 hover:text-red-500 transition-opacity p-1 ${activeView.id === sc.id ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
                                             onClick={(e) => { e.stopPropagation(); handleDeleteItem('scenario', sc.id); }}
                                             title="Delete Scenario"
                                         >
@@ -1542,13 +1600,16 @@ export default function Page() {
                                                     )}
 
                                                     {activeView.type === 'gp' && (
-                                                        <button 
-                                                            onClick={() => setLeftTab('scenarios')}
-                                                            className="ml-auto pointer-events-auto rounded-full bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50"
-                                                        >
-                                                            + Add Scenario
-                                                        </button>
-                                                    )}
+                            <button 
+                                onClick={() => setLeftTab('scenarios')}
+                                className="ml-auto pointer-events-auto rounded-full bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50"
+                            >
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <Icon name="plus" className="h-3.5 w-3.5" />
+                                                            Add Scenario
+                                                        </span>
+                            </button>
+                        )}
                                                 </div>
                                             </div>
 
@@ -1748,13 +1809,19 @@ export default function Page() {
                                                             className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-md hover:bg-slate-50 disabled:opacity-50"
                                                             disabled={selectedNodeIds.length < 2}
                                                         >
-                                                            Group selected
+                                                            <span className="inline-flex items-center gap-2">
+                                                                <Icon name="group" className="h-4 w-4" />
+                                                                Create Group
+                                                            </span>
                                                         </button>
                                                         <button
                                                             onClick={() => setAddOpen(true)}
                                                             className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white shadow-md hover:bg-slate-900"
                                                             >
-                                                            + Add step
+                                                            <span className="inline-flex items-center gap-2">
+                                                                <Icon name="plus" className="h-4 w-4" />
+                                                                Add step
+                                                            </span>
                                                         </button>
                                                     </div>
                                                 )}
@@ -1781,7 +1848,7 @@ export default function Page() {
                                                                         <div className="flex gap-2 text-xs text-slate-500 mt-0.5">
                                                                             <span>{getSurfaceLabel(s.surfaceId)}</span>
                                                                             <span>•</span>
-                                                                            <span className="text-blue-600">{getActorLabel(s.primaryActorId)}</span>
+                                                                            <span className={getActorTextClass(s.primaryActorId)}>{getActorLabel(s.primaryActorId)}</span>
                                                                         </div>
                                                                     </div>
                                                                     <button 
@@ -1818,7 +1885,10 @@ export default function Page() {
                         onClick={openExportModal}
                         className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold hover:bg-slate-50"
                       >
-                        Export to Sheets
+                        <span className="inline-flex items-center gap-1.5">
+                          <Icon name="upload" className="h-3.5 w-3.5" />
+                          Export to Sheets
+                        </span>
                       </button>
                     </>
                   )}
@@ -1827,23 +1897,222 @@ export default function Page() {
                       onClick={openMermaidModal}
                       className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold hover:bg-slate-50"
                     >
-                      Mermaid
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon name="mermaid" className="h-3.5 w-3.5" />
+                        Mermaid
+                      </span>
                     </button>
                   )}
                 </div>
               )}
             >
                 <div className="p-4 h-full overflow-y-auto">
-                    {currentDetailsObject ? (
+                    {addOpen && activeView.type === "scenario" ? (
+                        <div className="flex h-full flex-col gap-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="text-sm font-extrabold text-slate-900">Add step</div>
+                                <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-1">
+                                    <button
+                                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${addStepMode === "scratch" ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-900"}`}
+                                        onClick={() => setAddStepMode("scratch")}
+                                    >
+                                        From scratch
+                                    </button>
+                                    <button
+                                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${addStepMode === "catalog" ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-900"}`}
+                                        onClick={() => setAddStepMode("catalog")}
+                                        disabled={catalogSteps.length === 0}
+                                        title={catalogSteps.length === 0 ? "No catalog steps available" : ""}
+                                    >
+                                        From catalog
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+                                {addStepMode === "catalog" && (
+                                    <>
+                                        <div className="sticky top-0 z-10 bg-white p-3 shadow-sm">
+                                            <div className="grid gap-1.5">
+                                                <label className="text-xs font-bold text-slate-600">Filters</label>
+                                                <div className="grid grid-cols-[1.5fr_auto_auto] items-center gap-2">
+                                                    <input
+                                                        className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300"
+                                                        placeholder="Search title, actor, surface"
+                                                        value={catalogSearch}
+                                                        onChange={(e) => setCatalogSearch(e.target.value)}
+                                                    />
+                                                    <div className="relative">
+                                                        <select
+                                                            className="h-9 w-9 appearance-none rounded-full border-0 bg-slate-100 text-transparent outline-none focus:ring-2 focus:ring-blue-200"
+                                                            value={catalogSurfaceFilter}
+                                                            onChange={(e) => setCatalogSurfaceFilter(e.target.value)}
+                                                            title="Filter by surface"
+                                                        >
+                                                            <option value="all">All surfaces</option>
+                                                            {surfaces.map((s) => (
+                                                                <option key={s.id} value={s.id}>{s.label}</option>
+                                                            ))}
+                                                        </select>
+                                                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-slate-600">
+                                                            <Icon name="surface" className="h-4 w-4" />
+                                                        </span>
+                                                    </div>
+                                                    <div className="relative">
+                                                        <select
+                                                            className="h-9 w-9 appearance-none rounded-full border-0 bg-slate-100 text-transparent outline-none focus:ring-2 focus:ring-blue-200"
+                                                            value={catalogActorFilter}
+                                                            onChange={(e) => setCatalogActorFilter(e.target.value)}
+                                                            title="Filter by actor"
+                                                        >
+                                                            <option value="all">All actors</option>
+                                                            {actors.map((a) => (
+                                                                <option key={a.id} value={a.id}>{a.label}</option>
+                                                            ))}
+                                                        </select>
+                                                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-slate-600">
+                                                            <Icon name="actor" className="h-4 w-4" />
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="mt-4 flex min-h-0 flex-1 flex-col gap-1.5">
+                                            <label className="text-xs font-bold text-slate-600">Catalog steps</label>
+                                            <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2">
+                                                <div className="grid h-full gap-2 overflow-y-auto pr-1">
+                                                    {filteredCatalogSteps.map((step) => {
+                                                        const isSelected = catalogStepId === step.id;
+                                                        const allowedActorIds = getAllowedActorIds(step);
+                                                        const actorLabels = allowedActorIds.length ? allowedActorIds.map((id) => getActorLabel(id)) : ["Any actor"];
+                                                        return (
+                                                            <button
+                                                                key={step.id}
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    const nextSurface = step.surfaceId || newStepSurface;
+                                                                    const fallbackActors = actorOptionsForSurface(nextSurface);
+                                                                    const nextActor = allowedActorIds.length ? allowedActorIds[0] : (fallbackActors[0]?.id || newStepActor);
+                                                                    setCatalogStepId(step.id);
+                                                                    setNewStepSurface(nextSurface);
+                                                                    if (nextActor) setNewStepActor(nextActor);
+                                                                }}
+                                                                className={`w-full rounded-xl border px-3 py-2 text-left transition ${isSelected ? "border-slate-900 bg-slate-950 text-white" : "border-slate-200 bg-white hover:bg-slate-50"}`}
+                                                            >
+                                                                <div className="text-sm font-extrabold">{step.title || "Untitled step"}</div>
+                                                                <div className={`mt-1 flex flex-wrap gap-2 text-xs ${isSelected ? "text-slate-200" : "text-slate-500"}`}>
+                                                                    {actorLabels.map((label) => (
+                                                                        <span key={label} className={`rounded-full border px-2 py-0.5 ${isSelected ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-slate-50"}`}>
+                                                                            {label}
+                                                                        </span>
+                                                                    ))}
+                                                                    <span className={`rounded-full border px-2 py-0.5 ${isSelected ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-slate-50"}`}>
+                                                                        {getSurfaceLabel(step.surfaceId)}
+                                                                    </span>
+                                                                </div>
+                                                                {isSelected && step.description && (
+                                                                    <div className="mt-2 pl-1 text-xs text-slate-300">
+                                                                        {step.description}
+                                                                    </div>
+                                                                )}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                    {filteredCatalogSteps.length === 0 && (
+                                                        <div className="rounded-xl border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-400">
+                                                            No steps match the filters.
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+
+                                {addStepMode === "scratch" && (
+                                    <>
+                                        <div className="grid gap-1.5">
+                                            <label className="text-xs font-bold text-slate-600">Title</label>
+                                            <input className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300" value={newStepTitle} onChange={e=>setNewStepTitle(e.target.value)} placeholder="Title" />
+                                        </div>
+                                        <div className="mt-4 grid grid-cols-2 gap-3">
+                                            <div className="grid gap-1.5">
+                                                <label className="text-xs font-bold text-slate-600">Surface</label>
+                                                <select className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300" value={newStepSurface} onChange={e=>setNewStepSurface(e.target.value)}>
+                                                    {surfaces.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}
+                                                </select>
+                                            </div>
+                                            <div className="grid gap-1.5">
+                                                <label className="text-xs font-bold text-slate-600">Actor</label>
+                                                <select className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300" value={newStepActor} onChange={e=>setNewStepActor(e.target.value)}>
+                                                    {actorOptionsForSurface(newStepSurface).map(a=><option key={a.id} value={a.id}>{a.label}</option>)}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+
+                            <div className="border-t border-slate-100 pt-3">
+                                {addStepMode === "catalog" && (
+                                    <>
+                                        <div className="grid gap-1.5">
+                                            <label className="text-xs font-bold text-slate-600">Actor</label>
+                                            <select
+                                                className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300 disabled:bg-slate-50 disabled:text-slate-400"
+                                                value={newStepActor}
+                                                onChange={(e) => setNewStepActor(e.target.value)}
+                                                disabled={!catalogStepId}
+                                            >
+                                                {catalogActorOptions.map((a) => (
+                                                    <option key={a.id} value={a.id}>{a.label}</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </>
+                                )}
+                                <div className="mt-4 flex justify-end gap-2">
+                                    <button onClick={() => setAddOpen(false)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Cancel</button>
+                                    <button
+                                        onClick={handleAddStep}
+                                        className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
+                                        disabled={addStepMode === "catalog" && !catalogStepId}
+                                    >
+                                        Create Step
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ) : currentDetailsObject ? (
                         <div className="grid gap-3">
                              <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">
                                     <div className="text-sm font-extrabold break-words">{currentDetailsObject.title}</div>
                                     <div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-500">
-                                        {isStepDetails && currentDetailsObject.surfaceId && <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5">{getSurfaceLabel(currentDetailsObject.surfaceId)}</span>}
-                                        {isStepDetails && currentDetailsObject.primaryActorId && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-700">{getActorLabel(currentDetailsObject.primaryActorId)}</span>}
-                                        {activeView.type === 'gp' && !selectedItemId && !subSelectedItemId && <span className="rounded-full border border-yellow-200 bg-yellow-50 px-2 py-0.5 text-yellow-700">Golden Path</span>}
-                                        {(activeView.type === 'scenario' && !selectedItemId) && <span className="rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-purple-700">Scenario</span>}
+                                        {isStepDetails && currentDetailsObject.surfaceId && (
+                                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5">
+                                            <Icon name="surface" className="h-3.5 w-3.5 text-slate-500" />
+                                            {getSurfaceLabel(currentDetailsObject.surfaceId)}
+                                          </span>
+                                        )}
+                                        {isStepDetails && currentDetailsObject.primaryActorId && (
+                                          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 ${getActorBadgeClass(currentDetailsObject.primaryActorId)}`}>
+                                            <Icon name="actor" className="h-3.5 w-3.5" />
+                                            {getActorLabel(currentDetailsObject.primaryActorId)}
+                                          </span>
+                                        )}
+                                        {activeView.type === 'gp' && !selectedItemId && !subSelectedItemId && (
+                                          <span className="inline-flex items-center gap-1 rounded-full border border-yellow-200 bg-yellow-50 px-2 py-0.5 text-yellow-700">
+                                            <Icon name="gp" className="h-3.5 w-3.5" />
+                                            Golden Path
+                                          </span>
+                                        )}
+                                        {(activeView.type === 'scenario' && !selectedItemId) && (
+                                          <span className="inline-flex items-center gap-1 rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-purple-700">
+                                            <Icon name="scenario" className="h-3.5 w-3.5" />
+                                            Scenario
+                                          </span>
+                                        )}
                                     </div>
                                 </div>
                                 <div className="flex flex-col gap-2 shrink-0">
@@ -1989,229 +2258,104 @@ export default function Page() {
             </div>
        </Modal>
 
-        <Modal open={addOpen} title="Add Step" onClose={() => setAddOpen(false)}>
-             <div className="grid gap-4">
-                 <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-1">
-                     <button
-                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${addStepMode === "scratch" ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-900"}`}
-                        onClick={() => setAddStepMode("scratch")}
-                     >
-                        From scratch
-                     </button>
-                     <button
-                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${addStepMode === "catalog" ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-900"}`}
-                        onClick={() => setAddStepMode("catalog")}
-                        disabled={catalogSteps.length === 0}
-                        title={catalogSteps.length === 0 ? "No catalog steps available" : ""}
-                     >
-                        From catalog
-                     </button>
-                 </div>
-
-                 {addStepMode === "catalog" && (
-                     <>
-                        <div className="grid gap-1.5">
-                            <label className="text-xs font-bold text-slate-600">Filters</label>
-                            <div className="grid gap-2">
-                                <input
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300"
-                                    placeholder="Search by title, actor, or surface"
-                                    value={catalogSearch}
-                                    onChange={(e) => setCatalogSearch(e.target.value)}
-                                />
-                                <div className="grid grid-cols-2 gap-2">
-                                <select
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300"
-                                    value={catalogSurfaceFilter}
-                                    onChange={(e) => setCatalogSurfaceFilter(e.target.value)}
-                                >
-                                    <option value="all">All surfaces</option>
-                                    {surfaces.map((s) => (
-                                        <option key={s.id} value={s.id}>{s.label}</option>
-                                    ))}
-                                </select>
-                                <select
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300"
-                                    value={catalogActorFilter}
-                                    onChange={(e) => setCatalogActorFilter(e.target.value)}
-                                >
-                                    <option value="all">All actors</option>
-                                    {actors.map((a) => (
-                                        <option key={a.id} value={a.id}>{a.label}</option>
-                                    ))}
-                                </select>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="grid gap-1.5">
-                            <label className="text-xs font-bold text-slate-600">Catalog steps</label>
-                            <div className="max-h-52 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2">
-                                <div className="grid gap-2">
-                                    {filteredCatalogSteps.map((step) => {
-                                        const isSelected = catalogStepId === step.id;
-                                        const allowedActorIds = getAllowedActorIds(step);
-                                        const actorLabels = allowedActorIds.length ? allowedActorIds.map((id) => getActorLabel(id)) : ["Any actor"];
-                                        return (
-                                            <button
-                                                key={step.id}
-                                                type="button"
-                                                onClick={() => {
-                                                    const nextSurface = step.surfaceId || newStepSurface;
-                                                    const fallbackActors = actorOptionsForSurface(nextSurface);
-                                                    const nextActor = allowedActorIds.length ? allowedActorIds[0] : (fallbackActors[0]?.id || newStepActor);
-                                                    setCatalogStepId(step.id);
-                                                    setNewStepSurface(nextSurface);
-                                                    if (nextActor) setNewStepActor(nextActor);
-                                                }}
-                                                className={`w-full rounded-xl border px-3 py-2 text-left transition ${isSelected ? "border-slate-900 bg-slate-950 text-white" : "border-slate-200 bg-white hover:bg-slate-50"}`}
-                                            >
-                                                <div className="text-sm font-extrabold">{step.title || "Untitled step"}</div>
-                                                <div className={`mt-1 flex flex-wrap gap-2 text-xs ${isSelected ? "text-slate-200" : "text-slate-500"}`}>
-                                                    {actorLabels.map((label) => (
-                                                      <span key={label} className={`rounded-full border px-2 py-0.5 ${isSelected ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-slate-50"}`}>
-                                                          {label}
-                                                      </span>
-                                                    ))}
-                                                    <span className={`rounded-full border px-2 py-0.5 ${isSelected ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-slate-50"}`}>
-                                                        {getSurfaceLabel(step.surfaceId)}
-                                                    </span>
-                                                </div>
-                                                {isSelected && step.description && (
-                                                    <div className="mt-2 pl-1 text-xs text-slate-300">
-                                                        {step.description}
-                                                    </div>
-                                                )}
-                                            </button>
-                                        );
-                                    })}
-                                    {filteredCatalogSteps.length === 0 && (
-                                        <div className="rounded-xl border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-400">
-                                            No steps match the filters.
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                        <div className="grid gap-1.5">
-                            <label className="text-xs font-bold text-slate-600">Actor</label>
-                            <select
-                                className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300 disabled:bg-slate-50 disabled:text-slate-400"
-                                value={newStepActor}
-                                onChange={(e) => setNewStepActor(e.target.value)}
-                                disabled={!catalogStepId}
-                            >
-                                {catalogActorOptions.map((a) => (
-                                  <option key={a.id} value={a.id}>{a.label}</option>
-                                ))}
-                            </select>
-                        </div>
-                        <div className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 p-1">
-                            <button
-                                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${catalogInsertMode === "copy" ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-900"}`}
-                                onClick={() => setCatalogInsertMode("copy")}
-                            >
-                                Copy
-                            </button>
-                            <button
-                                className={`rounded-full px-3 py-1.5 text-xs font-semibold ${catalogInsertMode === "reference" ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-900"}`}
-                                onClick={() => setCatalogInsertMode("reference")}
-                            >
-                                Reference
-                            </button>
-                        </div>
-                     </>
-                 )}
-
-                 {addStepMode === "scratch" && (
-                    <>
-                      <div className="grid gap-1.5">
-                          <label className="text-xs font-bold text-slate-600">Title</label>
-                          <input className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300" value={newStepTitle} onChange={e=>setNewStepTitle(e.target.value)} placeholder="Title" />
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                          <div className="grid gap-1.5">
-                              <label className="text-xs font-bold text-slate-600">Surface</label>
-                              <select className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300" value={newStepSurface} onChange={e=>setNewStepSurface(e.target.value)}>
-                                  {surfaces.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}
-                              </select>
-                          </div>
-                          <div className="grid gap-1.5">
-                              <label className="text-xs font-bold text-slate-600">Actor</label>
-                              <select className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300" value={newStepActor} onChange={e=>setNewStepActor(e.target.value)}>
-                                  {actorOptionsForSurface(newStepSurface).map(a=><option key={a.id} value={a.id}>{a.label}</option>)}
-                              </select>
-                          </div>
-                      </div>
-                    </>
-                 )}
-                 <div className="flex justify-end gap-2">
-                    <button onClick={() => setAddOpen(false)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Cancel</button>
-                    <button
-                        onClick={handleAddStep}
-                        className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
-                        disabled={addStepMode === "catalog" && !catalogStepId}
-                    >
-                        Create Step
-                    </button>
-                </div>
-             </div>
-        </Modal>
-
         <Modal open={exportOpen} title="Export Golden Path" onClose={() => setExportOpen(false)}>
             <div className="grid gap-4">
                 {googleAuth.loading ? (
                     <div className="text-sm text-slate-500">Checking Google authorization...</div>
                 ) : googleAuth.authenticated ? (
                     <>
-                        <div className="grid gap-1.5">
-                            <label className="text-xs font-bold text-slate-600">New spreadsheet name</label>
-                            <input
-                                className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300"
-                                value={newSpreadsheetName}
-                                onChange={(e) => setNewSpreadsheetName(e.target.value)}
-                                placeholder="GP - Membership Update - 2024-09-19"
-                            />
-                            <div className="text-xs text-slate-500">Created in My Drive.</div>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <button
-                                onClick={handleCreateSpreadsheet}
-                                className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
-                                disabled={createLoading}
-                            >
-                                {createLoading ? "Working..." : "Create new spreadsheet"}
-                            </button>
-                            <button
-                                onClick={handleOpenPicker}
-                                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
-                                disabled={!pickerReady}
-                            >
-                                Pick from Drive
-                            </button>
-                        </div>
-                        <div className="grid gap-1.5">
-                            <label className="text-xs font-bold text-slate-600">Selected spreadsheet</label>
-                            <div className="text-sm text-slate-700">
-                                {selectedSheetId ? (selectedSheetName || selectedSheetId) : "None selected"}
+                        <div className="grid gap-2">
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                                <div
+                                    className={`h-full rounded-full bg-slate-900 transition-all ${exportStep === 1 ? "w-1/2" : "w-full"}`}
+                                />
+                            </div>
+                            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                                <span className={exportStep === 1 ? "text-slate-900" : ""}>Step 1: Choose destination</span>
+                                <span className={exportStep === 2 ? "text-slate-900" : ""}>Step 2: Export</span>
                             </div>
                         </div>
-                        <div className="flex justify-end gap-2">
-                            <button onClick={() => setExportOpen(false)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Cancel</button>
-                            <button
-                                onClick={handleExportGp}
-                                className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
-                                disabled={!selectedSheetId || exportLoading}
-                            >
-                                {exportLoading ? "Exporting..." : "Export"}
-                            </button>
-                        </div>
+                        {exportStep === 1 ? (
+                            <>
+                                <div className="grid gap-1.5">
+                                    <label className="text-xs font-bold text-slate-600">New spreadsheet name</label>
+                                    <input
+                                        className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-300"
+                                        value={newSpreadsheetName}
+                                        onChange={(e) => setNewSpreadsheetName(e.target.value)}
+                                        placeholder="GP - Membership Update - 2024-09-19"
+                                    />
+                                    <div className="text-xs text-slate-500">Created in My Drive.</div>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        onClick={handleCreateSpreadsheet}
+                                        className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
+                                        disabled={createLoading}
+                                    >
+                                        <span className="inline-flex items-center gap-2">
+                                            <Icon name="sheet" className="h-4 w-4" />
+                                            {createLoading ? "Working..." : "Create new spreadsheet"}
+                                        </span>
+                                    </button>
+                                    <button
+                                        onClick={handleOpenPicker}
+                                        className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
+                                        disabled={!pickerReady}
+                                    >
+                                        <span className="inline-flex items-center gap-2">
+                                            <Icon name="folder" className="h-4 w-4" />
+                                            Pick from Drive
+                                        </span>
+                                    </button>
+                                </div>
+                                <div className="flex justify-end gap-2">
+                                    <button onClick={() => setExportOpen(false)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Cancel</button>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className="grid gap-1.5">
+                                    <label className="text-xs font-bold text-slate-600">Selected spreadsheet</label>
+                                    <div className="text-sm text-slate-700">
+                                        {selectedSheetId ? (selectedSheetName || selectedSheetId) : "None selected"}
+                                    </div>
+                                </div>
+                                <div className="flex justify-between gap-2">
+                                    <button
+                                        onClick={() => setExportStep(1)}
+                                        className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+                                    >
+                                        Change destination
+                                    </button>
+                                    <div className="flex gap-2">
+                                        <button onClick={() => setExportOpen(false)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Cancel</button>
+                                        <button
+                                            onClick={handleExportGp}
+                                            className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
+                                            disabled={!selectedSheetId || exportLoading}
+                                        >
+                                            <span className="inline-flex items-center gap-2">
+                                                <Icon name="upload" className="h-4 w-4" />
+                                                {exportLoading ? "Exporting..." : "Export"}
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </>
+                        )}
                     </>
                 ) : (
                     <div className="grid gap-3">
                         <div className="text-sm text-slate-500">Sign in to Google to export.</div>
                         <div className="flex justify-end gap-2">
                             <button onClick={() => setExportOpen(false)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50">Cancel</button>
-                            <button onClick={handleGoogleSignIn} className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">Sign in</button>
+                            <button onClick={handleGoogleSignIn} className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900">
+                              <span className="inline-flex items-center gap-2">
+                                <Icon name="login" className="h-4 w-4" />
+                                Sign in
+                              </span>
+                            </button>
                         </div>
                     </div>
                 )}
@@ -2230,13 +2374,19 @@ export default function Page() {
                         onClick={() => navigator.clipboard.writeText(mermaidCode)}
                         className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold hover:bg-slate-50"
                     >
-                        Copy
+                        <span className="inline-flex items-center gap-2">
+                          <Icon name="copy" className="h-4 w-4" />
+                          Copy
+                        </span>
                     </button>
                     <button
                         onClick={handleDownloadMermaid}
                         className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900"
                     >
-                        Download .mmd
+                        <span className="inline-flex items-center gap-2">
+                          <Icon name="download" className="h-4 w-4" />
+                          Download .mmd
+                        </span>
                     </button>
                 </div>
             </div>

@@ -16,6 +16,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { StepNode } from "@/components/StepNode";
+import { Icon } from "@/components/Icon";
 
 // --- Custom Nodes ---
 
@@ -23,7 +24,8 @@ function LaneNode({ data }) {
   const label = data?.label || "";
   return (
     <div className="pointer-events-none h-full w-full rounded-2xl border border-slate-200 bg-transparent p-3">
-      <div className="inline-flex rounded-full bg-slate-50 px-2 py-1 text-xs font-extrabold text-slate-500">
+      <div className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1 text-xs font-extrabold text-slate-500">
+        <Icon name="surface" className="h-3.5 w-3.5" />
         {label}
       </div>
     </div>

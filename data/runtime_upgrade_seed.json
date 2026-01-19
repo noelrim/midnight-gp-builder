@@ -1,6 +1,6 @@
 {
   "version": 8,
-  "updatedAt": "2026-01-16T12:00:00Z",
+  "updatedAt": "2026-01-19T09:02:30.677Z",
   "catalogs": {
     "surfaces": {
       "offchain": {
@@ -101,7 +101,9 @@
         "label": "Council Member",
         "description": "",
         "allowedSurfaceIds": [
-          "midnight_onchain"
+          "midnight_onchain",
+          "cardano_onchain",
+          "offchain"
         ],
         "aliases": [
           "council"
@@ -115,7 +117,9 @@
         "label": "Technical Authority Member",
         "description": "",
         "allowedSurfaceIds": [
-          "midnight_onchain"
+          "midnight_onchain",
+          "cardano_onchain",
+          "offchain"
         ],
         "aliases": [
           "ta"
@@ -543,8 +547,8 @@
         "cat_GOV_016A": {
           "id": "cat_GOV_016A",
           "catalogStepId": "GOV-016A",
-          "title": "Prepare tx payload: stage logic",
-          "description": "Build tx payload to set new logic script hash in STAGING.",
+          "title": "Prepare logic tx payload",
+          "description": "Build tx payload to set new logic script hash in STAGING/MAIN.",
           "surfaceId": "cardano_onchain",
           "primaryActorId": "operator",
           "notes": "Targets STAGING UTxO",
@@ -576,46 +580,11 @@
             "operator"
           ]
         },
-        "cat_GOV_016B": {
-          "id": "cat_GOV_016B",
-          "catalogStepId": "GOV-016B",
-          "title": "Collect Authority witnesses: stage logic",
-          "description": "Generate Authority witness signatures for staging tx.",
-          "surfaceId": "offchain",
-          "primaryActorId": "council_member",
-          "notes": "One witness per Authority signer",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body hash\nTx body published\nWitness files published",
-            "outputs": "Authority witness files",
-            "tags": [
-              "cardano",
-              "logic",
-              "staging",
-              "authority-witness"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "stage-logic-ta-witness"
-          },
-          "inputs": [
-            "Tx body hash",
-            "Tx body published",
-            "Witness files published"
-          ],
-          "outputs": [
-            "Authority witness files"
-          ],
-          "allowedActorIds": [
-            "council_member",
-            "ta_member"
-          ]
-        },
         "cat_GOV_016D": {
           "id": "cat_GOV_016D",
           "catalogStepId": "GOV-016D",
-          "title": "Assemble + submit tx: stage logic",
-          "description": "Combine witnesses with tx body and submit staging tx.",
+          "title": "Assemble + submit tx logic upgrade",
+          "description": "Combine witnesses with tx body and submit STAGING/MAIN tx.",
           "surfaceId": "cardano_onchain",
           "primaryActorId": "operator",
           "notes": "Requires Authority witnesses",
@@ -648,8 +617,8 @@
         "cat_GOV_016E": {
           "id": "cat_GOV_016E",
           "catalogStepId": "GOV-016E",
-          "title": "Verify staging tx",
-          "description": "Confirm STAGING UTxO updated with new logic hash.",
+          "title": "Verify logic upgrade tx",
+          "description": "Confirm STAGING/MAIN UTxO updated with new logic hash.",
           "surfaceId": "cardano_onchain",
           "primaryActorId": "operator",
           "notes": "Record staging hash",
@@ -744,145 +713,6 @@
             "qa"
           ]
         },
-        "cat_GOV_019A": {
-          "id": "cat_GOV_019A",
-          "catalogStepId": "GOV-019A",
-          "title": "Prepare tx payload: promote logic",
-          "description": "Build tx payload to set MAIN logic script hash.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Targets MAIN UTxO",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Staged logic hash\ngovernance UTxO refs\nStaged logic validated\nmigration plan ready\nTx body hash recorded",
-            "outputs": "Unsigned tx body",
-            "tags": [
-              "cardano",
-              "logic",
-              "promote",
-              "tx"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-logic-payload"
-          },
-          "inputs": [
-            "Staged logic hash",
-            "governance UTxO refs",
-            "Staged logic validated",
-            "migration plan ready",
-            "Tx body hash recorded"
-          ],
-          "outputs": [
-            "Unsigned tx body"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_019B": {
-          "id": "cat_GOV_019B",
-          "catalogStepId": "GOV-019B",
-          "title": "Collect Authority witnesses: promote logic",
-          "description": "Generate Authority witness signatures for promote logic tx.",
-          "surfaceId": "offchain",
-          "primaryActorId": "council_member",
-          "notes": "One witness per Authority signer",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body hash\nTx body published\nWitness files published",
-            "outputs": "Authority witness files",
-            "tags": [
-              "cardano",
-              "logic",
-              "promote",
-              "authority-witness"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-logic-ta-witness"
-          },
-          "inputs": [
-            "Tx body hash",
-            "Tx body published",
-            "Witness files published"
-          ],
-          "outputs": [
-            "Authority witness files"
-          ],
-          "allowedActorIds": [
-            "council_member",
-            "ta_member"
-          ]
-        },
-        "cat_GOV_019D": {
-          "id": "cat_GOV_019D",
-          "catalogStepId": "GOV-019D",
-          "title": "Assemble + submit tx: promote logic",
-          "description": "Combine witnesses with tx body and submit promote logic tx.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Requires Authority witnesses",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body + witness files\nAll witnesses collected\nTx hash + explorer link",
-            "outputs": "Tx submitted",
-            "tags": [
-              "cardano",
-              "logic",
-              "promote",
-              "submit"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-logic-submit"
-          },
-          "inputs": [
-            "Tx body + witness files",
-            "All witnesses collected",
-            "Tx hash + explorer link"
-          ],
-          "outputs": [
-            "Tx submitted"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_019E": {
-          "id": "cat_GOV_019E",
-          "catalogStepId": "GOV-019E",
-          "title": "Verify promote logic tx",
-          "description": "Confirm MAIN UTxO updated with new logic hash.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Record MAIN hash",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx hash\nPromote tx confirmed\nUTxO shows new logic hash",
-            "outputs": "MAIN UTxO updated",
-            "tags": [
-              "cardano",
-              "logic",
-              "promote",
-              "verify"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-logic-verify"
-          },
-          "inputs": [
-            "Tx hash",
-            "Promote tx confirmed",
-            "UTxO shows new logic hash"
-          ],
-          "outputs": [
-            "MAIN UTxO updated"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
         "cat_GOV_019F": {
           "id": "cat_GOV_019F",
           "catalogStepId": "GOV-019F",
@@ -917,41 +747,6 @@
           ],
           "allowedActorIds": [
             "operator"
-          ]
-        },
-        "cat_GOV_019G": {
-          "id": "cat_GOV_019G",
-          "catalogStepId": "GOV-019G",
-          "title": "Collect Authority witnesses: migrate datum",
-          "description": "Generate Authority witness signatures for datum migration tx.",
-          "surfaceId": "offchain",
-          "primaryActorId": "council_member",
-          "notes": "One witness per Authority signer",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body hash\nTx body published\nWitness files published",
-            "outputs": "Authority witness files",
-            "tags": [
-              "cardano",
-              "migrate",
-              "datum",
-              "authority-witness"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "migrate-datum-ta-witness"
-          },
-          "inputs": [
-            "Tx body hash",
-            "Tx body published",
-            "Witness files published"
-          ],
-          "outputs": [
-            "Authority witness files"
-          ],
-          "allowedActorIds": [
-            "council_member",
-            "ta_member"
           ]
         },
         "cat_GOV_019I": {
@@ -1053,692 +848,6 @@
           ],
           "allowedActorIds": [
             "qa"
-          ]
-        },
-        "cat_GOV_020A": {
-          "id": "cat_GOV_020A",
-          "catalogStepId": "GOV-020A",
-          "title": "Prepare tx payload: stage auth",
-          "description": "Build tx payload to set auth script hash in STAGING.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Targets STAGING auth",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Auth script hash\nAuth changes approved\ngovernance UTxOs exist\nTx body hash recorded",
-            "outputs": "Unsigned tx body",
-            "tags": [
-              "cardano",
-              "auth",
-              "staging",
-              "tx"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "stage-auth-payload"
-          },
-          "inputs": [
-            "Auth script hash",
-            "Auth changes approved",
-            "governance UTxOs exist",
-            "Tx body hash recorded"
-          ],
-          "outputs": [
-            "Unsigned tx body"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_020B": {
-          "id": "cat_GOV_020B",
-          "catalogStepId": "GOV-020B",
-          "title": "Collect Authority witnesses: stage auth",
-          "description": "Generate Authority witness signatures for auth staging tx.",
-          "surfaceId": "offchain",
-          "primaryActorId": "council_member",
-          "notes": "One witness per Authority signer",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body hash\nTx body published\nWitness files published",
-            "outputs": "Authority witness files",
-            "tags": [
-              "cardano",
-              "auth",
-              "staging",
-              "authority-witness"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "stage-auth-ta-witness"
-          },
-          "inputs": [
-            "Tx body hash",
-            "Tx body published",
-            "Witness files published"
-          ],
-          "outputs": [
-            "Authority witness files"
-          ],
-          "allowedActorIds": [
-            "council_member",
-            "ta_member"
-          ]
-        },
-        "cat_GOV_020D": {
-          "id": "cat_GOV_020D",
-          "catalogStepId": "GOV-020D",
-          "title": "Assemble + submit tx: stage auth",
-          "description": "Combine witnesses with tx body and submit auth staging tx.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Requires Authority witnesses",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body + witness files\nAll witnesses collected\nTx hash + explorer link",
-            "outputs": "Tx submitted",
-            "tags": [
-              "cardano",
-              "auth",
-              "staging",
-              "submit"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "stage-auth-submit"
-          },
-          "inputs": [
-            "Tx body + witness files",
-            "All witnesses collected",
-            "Tx hash + explorer link"
-          ],
-          "outputs": [
-            "Tx submitted"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_020E": {
-          "id": "cat_GOV_020E",
-          "catalogStepId": "GOV-020E",
-          "title": "Verify stage auth tx",
-          "description": "Confirm STAGING auth updated with new hash.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Record staging auth hash",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx hash\nStaging tx confirmed\nUTxO shows new auth hash",
-            "outputs": "STAGING auth updated",
-            "tags": [
-              "cardano",
-              "auth",
-              "staging",
-              "verify"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "stage-auth-verify"
-          },
-          "inputs": [
-            "Tx hash",
-            "Staging tx confirmed",
-            "UTxO shows new auth hash"
-          ],
-          "outputs": [
-            "STAGING auth updated"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_021A": {
-          "id": "cat_GOV_021A",
-          "catalogStepId": "GOV-021A",
-          "title": "Prepare tx payload: test auth",
-          "description": "Build tx payload to test staged auth rules.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "May include override",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Test tx parameters\nStaged auth ready\nTx body hash recorded",
-            "outputs": "Unsigned tx body",
-            "tags": [
-              "cardano",
-              "auth",
-              "test",
-              "tx"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "test-auth-payload"
-          },
-          "inputs": [
-            "Test tx parameters",
-            "Staged auth ready",
-            "Tx body hash recorded"
-          ],
-          "outputs": [
-            "Unsigned tx body"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_021B": {
-          "id": "cat_GOV_021B",
-          "catalogStepId": "GOV-021B",
-          "title": "Collect Authority witnesses: test auth",
-          "description": "Generate Authority witness signatures for auth test tx.",
-          "surfaceId": "offchain",
-          "primaryActorId": "council_member",
-          "notes": "One witness per Authority signer",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body hash\nTx body published\nWitness files published",
-            "outputs": "Authority witness files",
-            "tags": [
-              "cardano",
-              "auth",
-              "test",
-              "authority-witness"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "test-auth-ta-witness"
-          },
-          "inputs": [
-            "Tx body hash",
-            "Tx body published",
-            "Witness files published"
-          ],
-          "outputs": [
-            "Authority witness files"
-          ],
-          "allowedActorIds": [
-            "council_member",
-            "ta_member"
-          ]
-        },
-        "cat_GOV_021D": {
-          "id": "cat_GOV_021D",
-          "catalogStepId": "GOV-021D",
-          "title": "Assemble + submit tx: test auth",
-          "description": "Combine witnesses with tx body and submit auth test tx.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Requires Authority witnesses",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body + witness files\nAll witnesses collected\nTx hash + explorer link",
-            "outputs": "Tx submitted",
-            "tags": [
-              "cardano",
-              "auth",
-              "test",
-              "submit"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "test-auth-submit"
-          },
-          "inputs": [
-            "Tx body + witness files",
-            "All witnesses collected",
-            "Tx hash + explorer link"
-          ],
-          "outputs": [
-            "Tx submitted"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_021E": {
-          "id": "cat_GOV_021E",
-          "catalogStepId": "GOV-021E",
-          "title": "Verify auth test results",
-          "description": "Confirm staged auth behavior is correct.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Record pass/fail + override use",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx hash + logs\nTest tx confirmed\nTest outcomes recorded",
-            "outputs": "Auth test verified",
-            "tags": [
-              "cardano",
-              "auth",
-              "test",
-              "verify"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "test-auth-verify"
-          },
-          "inputs": [
-            "Tx hash + logs",
-            "Test tx confirmed",
-            "Test outcomes recorded"
-          ],
-          "outputs": [
-            "Auth test verified"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_022A": {
-          "id": "cat_GOV_022A",
-          "catalogStepId": "GOV-022A",
-          "title": "Prepare tx payload: promote auth",
-          "description": "Build tx payload to set MAIN auth script hash.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Targets MAIN auth",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Auth script hash\nStaged auth validated\nTx body hash recorded",
-            "outputs": "Unsigned tx body",
-            "tags": [
-              "cardano",
-              "auth",
-              "promote",
-              "tx"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-auth-payload"
-          },
-          "inputs": [
-            "Auth script hash",
-            "Staged auth validated",
-            "Tx body hash recorded"
-          ],
-          "outputs": [
-            "Unsigned tx body"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_022B": {
-          "id": "cat_GOV_022B",
-          "catalogStepId": "GOV-022B",
-          "title": "Collect Authority witnesses: promote auth",
-          "description": "Generate Authority witness signatures for auth promotion tx.",
-          "surfaceId": "offchain",
-          "primaryActorId": "council_member",
-          "notes": "One witness per Authority signer",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body hash\nTx body published\nWitness files published",
-            "outputs": "Authority witness files",
-            "tags": [
-              "cardano",
-              "auth",
-              "promote",
-              "authority-witness"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-auth-ta-witness"
-          },
-          "inputs": [
-            "Tx body hash",
-            "Tx body published",
-            "Witness files published"
-          ],
-          "outputs": [
-            "Authority witness files"
-          ],
-          "allowedActorIds": [
-            "council_member",
-            "ta_member"
-          ]
-        },
-        "cat_GOV_022D": {
-          "id": "cat_GOV_022D",
-          "catalogStepId": "GOV-022D",
-          "title": "Assemble + submit tx: promote auth",
-          "description": "Combine witnesses with tx body and submit auth promotion tx.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Requires Authority witnesses",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body + witness files\nAll witnesses collected\nTx hash + explorer link",
-            "outputs": "Tx submitted",
-            "tags": [
-              "cardano",
-              "auth",
-              "promote",
-              "submit"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-auth-submit"
-          },
-          "inputs": [
-            "Tx body + witness files",
-            "All witnesses collected",
-            "Tx hash + explorer link"
-          ],
-          "outputs": [
-            "Tx submitted"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_022E": {
-          "id": "cat_GOV_022E",
-          "catalogStepId": "GOV-022E",
-          "title": "Verify promote auth tx",
-          "description": "Confirm MAIN auth updated with new hash.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Record MAIN auth hash",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx hash\nPromotion tx confirmed\nUTxO shows new auth hash",
-            "outputs": "MAIN auth updated",
-            "tags": [
-              "cardano",
-              "auth",
-              "promote",
-              "verify"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-auth-verify"
-          },
-          "inputs": [
-            "Tx hash",
-            "Promotion tx confirmed",
-            "UTxO shows new auth hash"
-          ],
-          "outputs": [
-            "MAIN auth updated"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_023A": {
-          "id": "cat_GOV_023A",
-          "catalogStepId": "GOV-023A",
-          "title": "Prepare tx payload: stage mitigation",
-          "description": "Build tx payload to set mitigation script hash in STAGING.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Mitigation is permanent once promoted",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Mitigation script hash\nMitigation approved\nTx body hash recorded",
-            "outputs": "Unsigned tx body",
-            "tags": [
-              "cardano",
-              "mitigation",
-              "staging",
-              "tx"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "stage-mitigation-payload"
-          },
-          "inputs": [
-            "Mitigation script hash",
-            "Mitigation approved",
-            "Tx body hash recorded"
-          ],
-          "outputs": [
-            "Unsigned tx body"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_023B": {
-          "id": "cat_GOV_023B",
-          "catalogStepId": "GOV-023B",
-          "title": "Collect Authority witnesses: stage mitigation",
-          "description": "Generate Authority witness signatures for mitigation staging tx.",
-          "surfaceId": "offchain",
-          "primaryActorId": "council_member",
-          "notes": "One witness per Authority signer",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body hash\nTx body published\nWitness files published",
-            "outputs": "Authority witness files",
-            "tags": [
-              "cardano",
-              "mitigation",
-              "staging",
-              "authority-witness"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "stage-mitigation-ta-witness"
-          },
-          "inputs": [
-            "Tx body hash",
-            "Tx body published",
-            "Witness files published"
-          ],
-          "outputs": [
-            "Authority witness files"
-          ],
-          "allowedActorIds": [
-            "council_member",
-            "ta_member"
-          ]
-        },
-        "cat_GOV_023D": {
-          "id": "cat_GOV_023D",
-          "catalogStepId": "GOV-023D",
-          "title": "Assemble + submit tx: stage mitigation",
-          "description": "Combine witnesses with tx body and submit mitigation staging tx.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Requires Authority witnesses",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body + witness files\nAll witnesses collected\nTx hash + explorer link",
-            "outputs": "Tx submitted",
-            "tags": [
-              "cardano",
-              "mitigation",
-              "staging",
-              "submit"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "stage-mitigation-submit"
-          },
-          "inputs": [
-            "Tx body + witness files",
-            "All witnesses collected",
-            "Tx hash + explorer link"
-          ],
-          "outputs": [
-            "Tx submitted"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_023E": {
-          "id": "cat_GOV_023E",
-          "catalogStepId": "GOV-023E",
-          "title": "Verify stage mitigation tx",
-          "description": "Confirm STAGING mitigation updated with new hash.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Record staging mitigation hash",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx hash\nStaging tx confirmed\nUTxO shows new mitigation hash",
-            "outputs": "STAGING mitigation updated",
-            "tags": [
-              "cardano",
-              "mitigation",
-              "staging",
-              "verify"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "stage-mitigation-verify"
-          },
-          "inputs": [
-            "Tx hash",
-            "Staging tx confirmed",
-            "UTxO shows new mitigation hash"
-          ],
-          "outputs": [
-            "STAGING mitigation updated"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_024A": {
-          "id": "cat_GOV_024A",
-          "catalogStepId": "GOV-024A",
-          "title": "Prepare tx payload: promote mitigation",
-          "description": "Build tx payload to set MAIN mitigation script hash.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Promotion is irreversible",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Mitigation script hash\nStaged mitigation validated\nTx body hash recorded",
-            "outputs": "Unsigned tx body",
-            "tags": [
-              "cardano",
-              "mitigation",
-              "promote",
-              "tx"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-mitigation-payload"
-          },
-          "inputs": [
-            "Mitigation script hash",
-            "Staged mitigation validated",
-            "Tx body hash recorded"
-          ],
-          "outputs": [
-            "Unsigned tx body"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_024B": {
-          "id": "cat_GOV_024B",
-          "catalogStepId": "GOV-024B",
-          "title": "Collect Authority witnesses: promote mitigation",
-          "description": "Generate Authority witness signatures for mitigation promotion tx.",
-          "surfaceId": "offchain",
-          "primaryActorId": "council_member",
-          "notes": "One witness per Authority signer",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body hash\nTx body published\nWitness files published",
-            "outputs": "Authority witness files",
-            "tags": [
-              "cardano",
-              "mitigation",
-              "promote",
-              "authority-witness"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-mitigation-ta-witness"
-          },
-          "inputs": [
-            "Tx body hash",
-            "Tx body published",
-            "Witness files published"
-          ],
-          "outputs": [
-            "Authority witness files"
-          ],
-          "allowedActorIds": [
-            "council_member",
-            "ta_member"
-          ]
-        },
-        "cat_GOV_024D": {
-          "id": "cat_GOV_024D",
-          "catalogStepId": "GOV-024D",
-          "title": "Assemble + submit tx: promote mitigation",
-          "description": "Combine witnesses with tx body and submit mitigation promotion tx.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Requires Authority witnesses",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx body + witness files\nAll witnesses collected\nTx hash + explorer link",
-            "outputs": "Tx submitted",
-            "tags": [
-              "cardano",
-              "mitigation",
-              "promote",
-              "submit"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-mitigation-submit"
-          },
-          "inputs": [
-            "Tx body + witness files",
-            "All witnesses collected",
-            "Tx hash + explorer link"
-          ],
-          "outputs": [
-            "Tx submitted"
-          ],
-          "allowedActorIds": [
-            "operator"
-          ]
-        },
-        "cat_GOV_024E": {
-          "id": "cat_GOV_024E",
-          "catalogStepId": "GOV-024E",
-          "title": "Verify promote mitigation tx",
-          "description": "Confirm MAIN mitigation updated with new hash.",
-          "surfaceId": "cardano_onchain",
-          "primaryActorId": "operator",
-          "notes": "Record MAIN mitigation hash",
-          "meta": {
-            "category": "Cardano Contract Upgrade",
-            "inputs": "Tx hash\nPromotion tx confirmed\nUTxO shows new mitigation hash",
-            "outputs": "MAIN mitigation updated",
-            "tags": [
-              "cardano",
-              "mitigation",
-              "promote",
-              "verify"
-            ],
-            "version": "1",
-            "status": "draft",
-            "templateId": "promote-mitigation-verify"
-          },
-          "inputs": [
-            "Tx hash",
-            "Promotion tx confirmed",
-            "UTxO shows new mitigation hash"
-          ],
-          "outputs": [
-            "MAIN mitigation updated"
-          ],
-          "allowedActorIds": [
-            "operator"
           ]
         },
         "cat_GOV_027": {
@@ -1878,7 +987,7 @@
           "description": "Generate and publish Authority witness signatures for tx.",
           "surfaceId": "offchain",
           "primaryActorId": "council_member",
-          "notes": "One witness per Authority signer.\nUse pre-update Authority membership",
+          "notes": "One witness per Authority signer.\n",
           "meta": {
             "category": "Governance Membership",
             "inputs": "Authority witness files\nTx body published\nWitness files available",
@@ -2312,7 +1421,7 @@
           "title": "Spin up ephemeral test environment",
           "description": "Create ephemeral env observing MAIN track with current client/runtime.",
           "surfaceId": "ops",
-          "primaryActorId": "engineering",
+          "primaryActorId": "anyone",
           "notes": "Used for staged upgrade testing",
           "meta": {
             "category": "Operational Prep",
@@ -2337,7 +1446,11 @@
             "Ephemeral env online"
           ],
           "allowedActorIds": [
-            "engineering"
+            "anyone",
+            "governance_orchestrator",
+            "operator",
+            "qa",
+            "fno"
           ]
         },
         "cat_GOV_048": {
@@ -2346,7 +1459,7 @@
           "title": "Deploy node-rc/indexer-rc",
           "description": "Deploy RCs to ephemeral env to support current + staged schemas.",
           "surfaceId": "ops",
-          "primaryActorId": "engineering",
+          "primaryActorId": "anyone",
           "notes": "Record versions + RPC endpoints",
           "meta": {
             "category": "Operational Prep",
@@ -2371,7 +1484,11 @@
             "RCs running"
           ],
           "allowedActorIds": [
-            "engineering"
+            "anyone",
+            "governance_orchestrator",
+            "operator",
+            "qa",
+            "fno"
           ]
         },
         "cat_GOV_049": {
@@ -2614,13 +1731,14 @@
           "title": "Review pending Authority motion",
           "description": "Open motion details to capture proposal hash, call hash, index.",
           "surfaceId": "midnight_onchain",
-          "primaryActorId": "governance_orchestrator",
+          "primaryActorId": "council_member",
           "notes": "Record call hash and proposal hash for later close",
           "meta": {
             "category": "Governance Verification",
             "inputs": "Motion details\nAuthority motion created\nMotion index noted",
             "outputs": "Proposal hash and call hash recorded",
             "tags": [
+              "authority",
               "review",
               "hash"
             ],
@@ -2638,8 +1756,7 @@
           ],
           "allowedActorIds": [
             "council_member",
-            "ta_member",
-            "governance_orchestrator"
+            "ta_member"
           ]
         },
         "cat_GOV_057": {
@@ -2681,7 +1798,7 @@
           "title": "Confirm Authority approval reached",
           "description": "Verify Aye threshold met for Authority motion.",
           "surfaceId": "midnight_onchain",
-          "primaryActorId": "governance_orchestrator",
+          "primaryActorId": "council_member",
           "notes": "Example: Aye 2/2",
           "meta": {
             "category": "Governance Verification",
@@ -2706,8 +1823,7 @@
           ],
           "allowedActorIds": [
             "council_member",
-            "ta_member",
-            "governance_orchestrator"
+            "ta_member"
           ]
         },
         "cat_GOV_059": {
@@ -5935,7 +5051,7 @@
       "changes": {
         "sc_hard_fork__hf_event_1768537456078": {
           "id": "sc_hard_fork__hf_event_1768537456078",
-          "title": "Hard Fork (HF Event) (Copy)",
+          "title": "Hard Fork (HF Event) ",
           "description": "Operational prep, distribution, and readiness gates for HF.",
           "steps": {
             "s_gov_046_1": {
@@ -6151,7 +5267,7 @@
         },
         "sc_runtime_upgrade__post_hf_1768778378627": {
           "id": "sc_runtime_upgrade__post_hf_1768778378627",
-          "title": "Runtime Upgrade (Post-HF) (Copy)",
+          "title": "Runtime Upgrade (Post-HF) ",
           "description": "Governance approval and runtime upgrade after HF readiness.\n[Runtime Upgrade Runbook](https://github.com/midnightntwrk/midnight-node/blob/nacho/add-governance-runbook/docs/governance/example/runtime-upgrade.md)",
           "steps": {
             "s_gov_053_1": {

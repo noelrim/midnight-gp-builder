@@ -10,48 +10,163 @@ function sanitizeSheetTitle(title) {
   return base.slice(0, 80) || "Golden Path";
 }
 
+function getSurfaceLabel(model, surfaceId) {
+  return model?.catalogs?.surfaces?.[surfaceId]?.label || model?.catalogs?.surfaces?.[surfaceId]?.name || surfaceId || "";
+}
+
+function getActorLabel(model, actorId) {
+  return model?.catalogs?.actors?.[actorId]?.label || model?.catalogs?.actors?.[actorId]?.name || actorId || "";
+}
+
+function sortByTitle(a, b) {
+  return String(a?.title || "").localeCompare(String(b?.title || ""));
+}
+
+function orderScenarios(gp) {
+  const scenarios = Object.values(gp.changes || {});
+  const byId = new Map(scenarios.map((sc) => [sc.id, sc]));
+  const indeg = new Map(scenarios.map((sc) => [sc.id, 0]));
+  const children = new Map(scenarios.map((sc) => [sc.id, []]));
+
+  (gp.scenarioEdges || []).forEach((edge) => {
+    if (!byId.has(edge.source) || !byId.has(edge.target)) return;
+    indeg.set(edge.target, (indeg.get(edge.target) || 0) + 1);
+    children.get(edge.source).push(edge.target);
+  });
+
+  const queue = scenarios
+    .filter((sc) => (indeg.get(sc.id) || 0) === 0)
+    .sort(sortByTitle)
+    .map((sc) => sc.id);
+
+  const ordered = [];
+  while (queue.length) {
+    const id = queue.shift();
+    ordered.push(byId.get(id));
+    for (const child of children.get(id) || []) {
+      indeg.set(child, (indeg.get(child) || 0) - 1);
+      if ((indeg.get(child) || 0) === 0) {
+        queue.push(child);
+        queue.sort((a, b) => sortByTitle(byId.get(a), byId.get(b)));
+      }
+    }
+  }
+
+  if (ordered.length !== scenarios.length) {
+    const remaining = scenarios.filter((sc) => !ordered.find((o) => o.id === sc.id)).sort(sortByTitle);
+    return [...ordered, ...remaining];
+  }
+
+  return ordered;
+}
+
+function orderSteps(scenario) {
+  const steps = Object.values(scenario.steps || {});
+  const byId = new Map(steps.map((st) => [st.id, st]));
+  const indeg = new Map(steps.map((st) => [st.id, 0]));
+  const children = new Map(steps.map((st) => [st.id, []]));
+
+  (scenario.dependencies || []).forEach((edge) => {
+    if (!byId.has(edge.fromStepId) || !byId.has(edge.toStepId)) return;
+    indeg.set(edge.toStepId, (indeg.get(edge.toStepId) || 0) + 1);
+    children.get(edge.fromStepId).push(edge.toStepId);
+  });
+
+  const ranks = new Map();
+  const queue = steps
+    .filter((st) => (indeg.get(st.id) || 0) === 0)
+    .sort(sortByTitle)
+    .map((st) => st.id);
+
+  queue.forEach((id) => ranks.set(id, 0));
+  const orderedIds = [];
+
+  while (queue.length) {
+    const id = queue.shift();
+    orderedIds.push(id);
+    const r = ranks.get(id) || 0;
+    for (const child of children.get(id) || []) {
+      ranks.set(child, Math.max(ranks.get(child) || 0, r + 1));
+      indeg.set(child, (indeg.get(child) || 0) - 1);
+      if ((indeg.get(child) || 0) === 0) {
+        queue.push(child);
+        queue.sort((a, b) => sortByTitle(byId.get(a), byId.get(b)));
+      }
+    }
+  }
+
+  if (orderedIds.length !== steps.length) {
+    steps.forEach((st) => {
+      if (!ranks.has(st.id)) ranks.set(st.id, 0);
+    });
+  }
+
+  const rankGroups = new Map();
+  steps.forEach((st) => {
+    const rank = ranks.get(st.id) || 0;
+    if (!rankGroups.has(rank)) rankGroups.set(rank, []);
+    rankGroups.get(rank).push(st);
+  });
+
+  const orderedRanks = Array.from(rankGroups.keys()).sort((a, b) => a - b);
+  const rows = [];
+  orderedRanks.forEach((rank) => {
+    const group = rankGroups.get(rank).sort(sortByTitle);
+    const base = rank + 1;
+    if (group.length === 1) {
+      rows.push({ order: String(base), step: group[0] });
+      return;
+    }
+    group.forEach((step, index) => {
+      const suffix = String.fromCharCode(97 + index);
+      rows.push({ order: `${base}.${suffix}`, step });
+    });
+  });
+
+  return rows;
+}
+
 function buildGpRows(model, gpId) {
   const gp = model.goldenPaths?.[gpId];
   if (!gp) return [];
 
   const rows = [];
-  rows.push(["Golden Path", gp.title || gp.id]);
-  rows.push(["Description", gp.description || ""]);
+  rows.push([`Golden Path: ${gp.title || gp.id}`]);
+  rows.push([`Description: ${gp.description || ""}`]);
   rows.push([]);
-  rows.push(["Scenarios"]);
-  rows.push(["Scenario ID", "Title", "Description"]);
+  rows.push(["Scenario Order", "Scenario", "Step Order", "Step Title", "Primary Actor", "Surface", "Description", "Inputs", "Outputs"]);
 
-  const scenarios = Object.values(gp.changes || {});
-  scenarios.forEach((sc) => {
-    rows.push([sc.id, sc.title || sc.id, sc.description || ""]);
-  });
-
-  rows.push([]);
-  rows.push(["Scenario Steps"]);
-  rows.push(["Scenario ID", "Step ID", "Title", "Surface", "Actor", "Inputs", "Outputs", "Notes", "Catalog Step ID"]);
-
-  scenarios.forEach((sc) => {
-    const steps = Object.values(sc.steps || {});
-    steps.forEach((step) => {
+  const scenarios = orderScenarios(gp);
+  scenarios.forEach((sc, index) => {
+    const scenarioOrder = index + 1;
+    const steps = orderSteps(sc);
+    if (!steps.length) {
       rows.push([
-        sc.id,
-        step.id,
+        scenarioOrder,
+        sc.title || sc.id,
+        "",
+        "",
+        "",
+        "",
+        sc.description || "",
+        "",
+        ""
+      ]);
+      return;
+    }
+    steps.forEach(({ order, step }) => {
+      rows.push([
+        scenarioOrder,
+        sc.title || sc.id,
+        order,
         step.title || "",
-        step.surfaceId || "",
-        step.primaryActorId || "",
+        getActorLabel(model, step.primaryActorId),
+        getSurfaceLabel(model, step.surfaceId),
+        step.description || "",
         (step.inputs || []).join("; "),
-        (step.outputs || []).join("; "),
-        step.notes || "",
-        step.catalogStepId || ""
+        (step.outputs || []).join("; ")
       ]);
     });
-  });
-
-  rows.push([]);
-  rows.push(["Scenario Edges"]);
-  rows.push(["From", "To", "Type"]);
-  (gp.scenarioEdges || []).forEach((edge) => {
-    rows.push([edge.source, edge.target, edge.type || "dependsOn"]);
   });
 
   return rows;
@@ -74,7 +189,7 @@ async function createSheet(token, spreadsheetId, title) {
 
     if (!res.ok) {
       const text = await res.text();
-      return { ok: false, error: text };
+      return { ok: false, error: extractGoogleErrorMessage(text) };
     }
 
     const data = await res.json();
@@ -104,36 +219,50 @@ async function writeValues(token, spreadsheetId, sheetTitle, rows) {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Failed to write sheet values: ${text}`);
+    throw new Error(`Failed to write sheet values: ${extractGoogleErrorMessage(text)}`);
+  }
+}
+
+function extractGoogleErrorMessage(payload) {
+  const raw = String(payload || "");
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed?.error?.message || raw;
+  } catch {
+    return raw;
   }
 }
 
 export async function POST(request) {
-  const { token, cookie } = await getValidToken();
-  if (!token) {
-    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  try {
+    const { token, cookie } = await getValidToken();
+    if (!token) {
+      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const gpId = body?.gpId;
+    const spreadsheetId = body?.spreadsheetId;
+    if (!gpId || !spreadsheetId) {
+      return NextResponse.json({ error: "Missing gpId or spreadsheetId" }, { status: 400 });
+    }
+
+    const raw = await fs.readFile(DATA_PATH, "utf-8");
+    const model = JSON.parse(raw);
+
+    const rows = buildGpRows(model, gpId);
+    if (!rows.length) {
+      return NextResponse.json({ error: "Golden Path not found" }, { status: 404 });
+    }
+
+    const sheetTitle = sanitizeSheetTitle(`GP - ${model.goldenPaths?.[gpId]?.title || gpId}`);
+    const createdTitle = await createSheet(token.access_token, spreadsheetId, sheetTitle);
+    await writeValues(token.access_token, spreadsheetId, createdTitle, rows);
+
+    const response = NextResponse.json({ success: true, sheetTitle: createdTitle });
+    if (cookie) response.cookies.set(cookie);
+    return response;
+  } catch (error) {
+    return NextResponse.json({ error: error?.message || "Failed to export" }, { status: 500 });
   }
-
-  const body = await request.json();
-  const gpId = body?.gpId;
-  const spreadsheetId = body?.spreadsheetId;
-  if (!gpId || !spreadsheetId) {
-    return NextResponse.json({ error: "Missing gpId or spreadsheetId" }, { status: 400 });
-  }
-
-  const raw = await fs.readFile(DATA_PATH, "utf-8");
-  const model = JSON.parse(raw);
-
-  const rows = buildGpRows(model, gpId);
-  if (!rows.length) {
-    return NextResponse.json({ error: "Golden Path not found" }, { status: 404 });
-  }
-
-  const sheetTitle = sanitizeSheetTitle(`GP - ${model.goldenPaths?.[gpId]?.title || gpId}`);
-  const createdTitle = await createSheet(token.access_token, spreadsheetId, sheetTitle);
-  await writeValues(token.access_token, spreadsheetId, createdTitle, rows);
-
-  const response = NextResponse.json({ success: true, sheetTitle: createdTitle });
-  if (cookie) response.cookies.set(cookie);
-  return response;
 }
