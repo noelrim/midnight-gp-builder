@@ -8,7 +8,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="h-full bg-white text-slate-950">{children}</body>
+      <body className="min-h-screen text-slate-950">{children}</body>
     </html>
   );
 }

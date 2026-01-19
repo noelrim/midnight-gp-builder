@@ -23,8 +23,8 @@ import { Icon } from "@/components/Icon";
 function LaneNode({ data }) {
   const label = data?.label || "";
   return (
-    <div className="pointer-events-none h-full w-full rounded-2xl border border-slate-200 bg-transparent p-3">
-      <div className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1 text-xs font-extrabold text-slate-500">
+    <div className="pointer-events-none h-full w-full rounded-2xl border border-slate-200/70 bg-transparent p-3">
+      <div className="inline-flex items-center gap-1 rounded-full border border-slate-200/70 bg-white/85 px-2 py-1 text-xs font-extrabold text-slate-500 shadow-sm">
         <Icon name="surface" className="h-3.5 w-3.5" />
         {label}
       </div>
@@ -37,15 +37,15 @@ function GroupNode({ data }) {
   const count = data?.count || 0;
   const collapsed = Boolean(data?.collapsed);
   return (
-    <div className="h-full w-full rounded-2xl border border-slate-200 p-3 shadow-sm">
-      <div className={`absolute inset-0 rounded-2xl bg-white ${collapsed ? "opacity-100" : "opacity-40"}`} />
+    <div className="h-full w-full rounded-2xl border border-slate-200/70 p-3 shadow-[0_14px_30px_rgba(15,23,42,0.08)]">
+      <div className={`absolute inset-0 rounded-2xl bg-white ${collapsed ? "opacity-100" : "opacity-50"}`} />
       <div className="relative">
         <Handle type="target" position={Position.Top} style={{ opacity: 0 }} />
         <Handle type="source" position={Position.Bottom} style={{ opacity: 0 }} />
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="text-xs font-extrabold text-slate-700">{title}</div>
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+            <span className="rounded-full border border-slate-200/70 bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
               {count}
             </span>
           </div>

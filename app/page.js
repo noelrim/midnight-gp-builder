@@ -69,10 +69,10 @@ function parseInline(text) {
 
 function Card({ title, subtitle, children, actions }) {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[18px] border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-200 px-4 py-3 flex justify-between items-start">
+    <div className="flex h-full flex-col overflow-hidden rounded-[20px] border border-slate-200/70 bg-white/85 shadow-[0_18px_40px_rgba(15,23,42,0.08)] backdrop-blur">
+      <div className="border-b border-slate-200/70 px-4 py-3 flex justify-between items-start">
         <div>
-            <div className="text-sm font-extrabold">{title}</div>
+            <div className="text-sm font-extrabold text-slate-900">{title}</div>
             {subtitle ? (
             <div className="mt-1.5 text-xs text-slate-500">{subtitle}</div>
             ) : null}
@@ -1412,15 +1412,18 @@ export default function Page() {
   return (
     <div className="flex h-screen flex-col">
        {/* Topbar */}
-       <div className="sticky top-0 z-20 border-b border-slate-200 bg-white/85 backdrop-blur px-5 py-3 flex justify-between items-center">
-         <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-2xl border border-slate-200 bg-slate-50 shadow-sm text-slate-700">
-              <Icon name="graph" className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-[13.5px] font-extrabold">Golden Path Builder</div>
-              <div className="text-xs text-slate-500">Active View: {activeView.type === 'gp' ? 'Golden Path (Macro)' : activeView.type === 'scenario' ? 'Scenario (Micro)' : 'None'}</div>
-            </div>
+       <div className="sticky top-0 z-20 border-b border-slate-200/60 bg-white/75 backdrop-blur px-6 py-4 shadow-[0_12px_30px_rgba(15,23,42,0.08)]">
+         <div className="flex items-center justify-between">
+           <div className="flex items-center gap-3">
+              <div className="grid h-10 w-10 place-items-center rounded-2xl border border-slate-200/70 bg-white/80 shadow-[0_10px_20px_rgba(15,23,42,0.08)] text-slate-800">
+                <Icon name="graph" className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-[13.5px] font-extrabold tracking-tight">Golden Path Builder</div>
+                <div className="text-xs text-slate-500">Active View: {activeView.type === 'gp' ? 'Golden Path (Macro)' : activeView.type === 'scenario' ? 'Scenario (Micro)' : 'None'}</div>
+              </div>
+           </div>
+           <div className="hidden items-center gap-2 md:flex" />
          </div>
        </div>
 
@@ -2230,7 +2233,6 @@ export default function Page() {
             </Card>
         </div>
        </div>
-
        {/* Modals */}
        <Modal open={createGpOpen} title="Create Golden Path" onClose={() => setCreateGpOpen(false)}>
             <div className="space-y-4">
